@@ -40,7 +40,8 @@ input:focus,textarea:focus{outline:2px solid var(--accent2);outline-offset:1px}
 .bar span{display:block;height:100%;background:linear-gradient(90deg,#9566b4,#d8b7ec)}
 .roster{display:flex;flex-direction:column;gap:7px;max-height:300px;overflow:auto}
 .character{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:9px;background:#121824}
-.character.active{border-color:var(--accent);background:#34283b;box-shadow:0 0 0 1px var(--accent) inset}
+.character.active,.self-focus.active{border-color:var(--accent);background:#34283b;box-shadow:0 0 0 1px var(--accent) inset}
+.self-focus{width:100%;text-align:left;margin-bottom:8px;background:#182333;border-color:#46536b}
 .character .avatar{width:38px;height:38px;flex-basis:38px;font-size:17px}
 .character small{display:block;color:var(--muted);font-size:11px}
 .character-info{min-width:0}
@@ -73,9 +74,14 @@ input:focus,textarea:focus{outline:2px solid var(--accent2);outline-offset:1px}
 <body>
 <div class="app">
 <header class="header">
-  <div><div class="title">DYNAMIC VISUAL NOVEL</div><div class="subtitle">AI interactive storytelling • dunia dan karakter berkembang dari pilihanmu</div></div>
+  <div>
+    <div class="title">DYNAMIC VISUAL NOVEL</div>
+    <div class="subtitle">AI interactive storytelling • dunia dan karakter berkembang dari pilihanmu</div>
+  </div>
   <div class="row">
-    <button id="settingsBtn">API Key</button><button id="saveBtn">Simpan</button><button id="newGameBtn" class="primary">Game Baru</button>
+    <button id="settingsBtn">API Key</button>
+    <button id="saveBtn">Simpan</button>
+    <button id="newGameBtn" class="primary">Game Baru</button>
   </div>
 </header>
 
@@ -85,14 +91,30 @@ input:focus,textarea:focus{outline:2px solid var(--accent2);outline-offset:1px}
       <h2>Informasi Karakter</h2>
       <div class="profile">
         <div class="avatar">🧙</div>
-        <div><div id="playerNameDisplay" class="profile-name">Pemain</div><div id="playerDescription" class="muted">Karakter utama</div></div>
+        <div>
+          <div id="playerNameDisplay" class="profile-name">Pemain</div>
+          <div id="playerDescription" class="muted">Karakter utama</div>
+        </div>
       </div>
+
       <div class="stats" id="playerStats">
         <div class="note">Statistik akan ditentukan berdasarkan cerita awal dan tindakanmu.</div>
       </div>
+
       <div class="section">
         <h2>Karakter yang Ditemui</h2>
-        <div id="characterRoster" class="roster"><div class="note">Belum ada karakter yang ditemui.</div></div>
+
+        <button id="selfFocusBtn" class="self-focus active" type="button">
+          🧍 Fokus pada diri sendiri
+          <small style="display:block;color:var(--muted)">
+            Aksi, tujuan, kondisi, dan perkembangan pemain
+          </small>
+        </button>
+
+        <div id="characterRoster" class="roster">
+          <div class="note">Belum ada karakter yang ditemui.</div>
+        </div>
+
         <div id="characterDetail" class="character-detail hidden"></div>
       </div>
     </section>
@@ -105,8 +127,10 @@ input:focus,textarea:focus{outline:2px solid var(--accent2);outline-offset:1px}
         <span class="pill" id="locationPill">Lokasi —</span>
         <span class="pill" id="turnPill">Giliran 0</span>
       </div>
+
       <h2>Cerita</h2>
       <div id="story" class="story" aria-live="polite"></div>
+
       <div class="row" style="justify-content:space-between">
         <div class="row">
           <span id="busyLabel" class="note"></span>
@@ -114,29 +138,49 @@ input:focus,textarea:focus{outline:2px solid var(--accent2);outline-offset:1px}
         </div>
         <span id="error" class="error"></span>
       </div>
+
       <div>
         <h2>Rekomendasi Aksi</h2>
         <p class="note" id="actionHint">Pilihan aksi akan dibuat AI berdasarkan situasi cerita.</p>
-        <div id="actionButtons" class="actions"><span class="note">Mulai game untuk mendapatkan rekomendasi.</span></div>
+        <div id="actionButtons" class="actions">
+          <span class="note">Mulai game untuk mendapatkan rekomendasi.</span>
+        </div>
       </div>
+
       <div class="chatbox">
         <label class="small-label" for="actionInput">Tulis tindakan atau dialogmu sendiri</label>
         <textarea id="actionInput" maxlength="1000" placeholder="Contoh: Aku mengamati simbol di pintu sebelum menyentuhnya..." disabled></textarea>
-        <div class="send-row"><button id="sendActionBtn" class="primary" disabled>Kirim aksi</button><span class="note">Ctrl + Enter untuk mengirim. Maksimal 1.000 karakter.</span></div>
+        <div class="send-row">
+          <button id="sendActionBtn" class="primary" disabled>Kirim aksi</button>
+          <span class="note">Ctrl + Enter untuk mengirim. Maksimal 1.000 karakter.</span>
+        </div>
       </div>
     </section>
   </main>
 </div>
-<div class="footer"><span class="note">Progres tersimpan di browser (localStorage).</span><span class="note">Gemini API dipanggil langsung dari browser.</span></div>
+
+<div class="footer">
+  <span class="note">Progres tersimpan di browser (localStorage).</span>
+  <span class="note">Gemini API dipanggil langsung dari browser.</span>
+</div>
 </div>
 
 <div id="startModal" class="modal-backdrop">
   <div class="modal">
     <h2>Mulai Visual Novel Baru</h2>
     <p class="note">Tuliskan premis atau cerita awal. AI akan membangun adegan pertama, kondisi karakter, dunia, dan karakter yang muncul dari deskripsimu.</p>
-    <div class="field"><label for="startPlayerName">Nama karakter pemain</label><input id="startPlayerName" maxlength="50" value="Pemain"></div>
-    <div class="field"><label for="initialStory">Cerita awal / premis dunia</label><textarea id="initialStory" maxlength="5000" placeholder="Contoh: Aku terbangun di sebuah kerajaan yang sedang dilanda perang. Aku tidak ingat bagaimana bisa sampai di sana, tetapi sebuah suara misterius memanggil namaku..." style="min-height:170px"></textarea></div>
-    <div class="row"><button id="cancelStartBtn">Batal</button><button id="beginGameBtn" class="primary">Kirim ke AI & Mulai</button></div>
+    <div class="field">
+      <label for="startPlayerName">Nama karakter pemain</label>
+      <input id="startPlayerName" maxlength="50" value="Pemain">
+    </div>
+    <div class="field">
+      <label for="initialStory">Cerita awal / premis dunia</label>
+      <textarea id="initialStory" maxlength="5000" placeholder="Contoh: Aku terbangun di sebuah kerajaan yang sedang dilanda perang. Aku tidak ingat bagaimana bisa sampai di sana, tetapi sebuah suara misterius memanggil namaku..." style="min-height:170px"></textarea>
+    </div>
+    <div class="row">
+      <button id="cancelStartBtn">Batal</button>
+      <button id="beginGameBtn" class="primary">Kirim ke AI & Mulai</button>
+    </div>
   </div>
 </div>
 
@@ -144,8 +188,15 @@ input:focus,textarea:focus{outline:2px solid var(--accent2);outline-offset:1px}
   <div class="modal">
     <h2>Pengaturan Gemini API</h2>
     <p class="note">API key disimpan sementara di sesi tab browser, bukan di localStorage. Karena aplikasi berjalan di browser, key tetap dapat dilihat melalui Developer Tools.</p>
-    <div class="field"><label for="apiKeyInput">Gemini API Key</label><input id="apiKeyInput" type="password" autocomplete="off" placeholder="Tempel API key Gemini di sini"></div>
-    <div class="row"><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="color:#d7b6eb">Buat API key</a><button id="closeSettingsBtn">Tutup</button><button id="saveKeyBtn" class="primary">Simpan key</button></div>
+    <div class="field">
+      <label for="apiKeyInput">Gemini API Key</label>
+      <input id="apiKeyInput" type="password" autocomplete="off" placeholder="Tempel API key Gemini di sini">
+    </div>
+    <div class="row">
+      <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="color:#d7b6eb">Buat API key</a>
+      <button id="closeSettingsBtn">Tutup</button>
+      <button id="saveKeyBtn" class="primary">Simpan key</button>
+    </div>
     <div id="keyStatus" class="note"></div>
   </div>
 </div>
@@ -155,25 +206,52 @@ const STORAGE_KEY='dynamicVisualNovel_v1';
 const API_KEY_STORAGE='dynamicVisualNovelGeminiKey_session';
 const GEMINI_MODEL='gemini-3.1-flash-lite';
 const GEMINI_ENDPOINT='https://generativelanguage.googleapis.com/v1beta/interactions';
+
 let game=null;
 let busy=false;
 let activeGeminiController=null;
 
 const $=id=>document.getElementById(id);
+
 const statKeys=['strength','agility','constitution','magicalPower'];
-const statLabels={strength:'Strength',agility:'Agility',constitution:'Constitution',magicalPower:'Magical Power'};
-const clamp=(v,min=0,max=100)=>{const n=Number(v);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):min};
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function apiKey(){return sessionStorage.getItem(API_KEY_STORAGE)||''}
+
+const statLabels={
+  strength:'Strength',
+  agility:'Agility',
+  constitution:'Constitution',
+  magicalPower:'Magical Power'
+};
+
+const clamp=(v,min=0,max=100)=>{
+  const n=Number(v);
+  return Number.isFinite(n)?Math.max(min,Math.min(max,n)):min;
+};
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+}[c]));
+
+function apiKey(){
+  return sessionStorage.getItem(API_KEY_STORAGE)||'';
+}
 
 function setBusy(value,message='AI sedang melanjutkan cerita…'){
   busy=value;
   $('busyLabel').textContent=value?message:'';
+
   $('sendActionBtn').disabled=value||!game;
   $('actionInput').disabled=value||!game;
   $('beginGameBtn').disabled=value;
   $('newGameBtn').disabled=value;
-  document.querySelectorAll('#actionButtons button,#characterRoster button').forEach(b=>b.disabled=value);
+
+  document.querySelectorAll(
+    '#actionButtons button,#characterRoster button,#selfFocusBtn'
+  ).forEach(b=>b.disabled=value);
+
   $('cancelRequestBtn').hidden=!value||!activeGeminiController;
   $('cancelRequestBtn').disabled=false;
   $('cancelRequestBtn').textContent='Batal';
@@ -181,8 +259,10 @@ function setBusy(value,message='AI sedang melanjutkan cerita…'){
 
 function cancelGeminiRequest(){
   if(!activeGeminiController)return;
+
   $('cancelRequestBtn').disabled=true;
   $('cancelRequestBtn').textContent='Membatalkan…';
+
   activeGeminiController.abort();
 }
 
@@ -192,17 +272,28 @@ function flash(message='',success=false){
 }
 
 function parseJson(text){
-  let s=String(text).replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim();
-  try{return JSON.parse(s)}catch(e){
-    const a=s.indexOf('{'),b=s.lastIndexOf('}');
-    if(a<0||b<=a)throw new Error('AI tidak mengembalikan JSON yang valid.');
-    try{return JSON.parse(s.slice(a,b+1))}catch(_){throw new Error('Format data dari AI tidak dapat diproses.')}
+  let s=String(text)
+    .replace(/^```(?:json)?\s*/i,'')
+    .replace(/\s*```$/,'')
+    .trim();
+
+  try{
+    return JSON.parse(s);
+  }catch(e){
+    const a=s.indexOf('{');
+    const b=s.lastIndexOf('}');
+
+    if(a<0||b<=a){
+      throw new Error('AI tidak mengembalikan JSON yang valid.');
+    }
+
+    try{
+      return JSON.parse(s.slice(a,b+1));
+    }catch(_){
+      throw new Error('Format data dari AI tidak dapat diproses.');
+    }
   }
 }
-
-/* =========================================
-   RETRY TANPA BATAS + PEMBATALAN
-========================================= */
 
 function sleepWithAbort(ms,signal){
   return new Promise((resolve,reject)=>{
@@ -228,7 +319,7 @@ function sleepWithAbort(ms,signal){
 function isRetryableError(status,message=''){
   const text=String(message).toLowerCase();
 
-  // Kuota harian dan billing tidak akan pulih hanya dengan retry singkat.
+  // Kesalahan kuota harian/billing tidak akan pulih dengan retry setiap beberapa detik.
   if(
     text.includes('per_day')||
     text.includes('per day')||
@@ -255,6 +346,7 @@ async function callGemini(input){
 
   const controller=new AbortController();
   const signal=controller.signal;
+
   activeGeminiController=controller;
 
   $('cancelRequestBtn').hidden=false;
@@ -272,10 +364,9 @@ async function callGemini(input){
       attempt++;
 
       try{
-        $('busyLabel').textContent=
-          attempt===1
-            ?'Menghubungi Gemini…'
-            :'Menghubungi Gemini lagi (percobaan ke-'+attempt+')…';
+        $('busyLabel').textContent=attempt===1
+          ?'Menghubungi Gemini…'
+          :'Menghubungi Gemini lagi (percobaan ke-'+attempt+')…';
 
         const response=await fetch(GEMINI_ENDPOINT,{
           method:'POST',
@@ -361,7 +452,6 @@ async function callGemini(input){
         await sleepWithAbort(delay,signal);
       }
     }
-
   }finally{
     if(activeGeminiController===controller){
       activeGeminiController=null;
@@ -373,13 +463,13 @@ async function callGemini(input){
   }
 }
 
-/* =========================================
-   DATA KARAKTER DAN STATISTIK
-========================================= */
-
 function normalizeStats(raw,defaults={}){
   const out={};
-  statKeys.forEach(k=>out[k]=clamp(raw?.[k]??defaults[k]??10));
+
+  statKeys.forEach(k=>{
+    out[k]=clamp(raw?.[k]??defaults[k]??10);
+  });
+
   return out;
 }
 
@@ -420,15 +510,24 @@ function validateAndApply(result){
   const playerStats=normalizeStats(result.playerStats,game.player.stats);
   game.player.stats=playerStats;
 
-  if(result.playerDescription)game.player.description=String(result.playerDescription);
-  if(result.location)game.location=String(result.location);
-  if(result.chapter)game.chapter=String(result.chapter);
+  if(result.playerDescription){
+    game.player.description=String(result.playerDescription);
+  }
+
+  if(result.location){
+    game.location=String(result.location);
+  }
+
+  if(result.chapter){
+    game.chapter=String(result.chapter);
+  }
 
   const incoming=normalizeCharacters(result.characters||[]);
 
   incoming.forEach(next=>{
     const existing=game.characters.find(c=>
-      c.name.toLocaleLowerCase('id-ID')===next.name.toLocaleLowerCase('id-ID')
+      c.name.toLocaleLowerCase('id-ID')===
+      next.name.toLocaleLowerCase('id-ID')
     );
 
     if(existing){
@@ -464,18 +563,19 @@ function validateAndApply(result){
 
   game.turn++;
 
-  if(result.selectedCharacter){
+  // AI hanya boleh memperbarui karakter fokus jika pemain memang sedang
+  // berada dalam mode fokus karakter. Mode diri sendiri tidak dapat diubah AI.
+  if(game.focusMode!=='self'&&result.selectedCharacter){
     const idx=game.characters.findIndex(c=>
       c.name.toLowerCase()===String(result.selectedCharacter).toLowerCase()
     );
 
-    if(idx>=0)game.selectedCharacter=idx;
+    if(idx>=0){
+      game.selectedCharacter=idx;
+      game.focusMode='character';
+    }
   }
 }
-
-/* =========================================
-   TAMPILAN
-========================================= */
 
 function statMarkup(stats){
   return statKeys.map(k=>`
@@ -498,17 +598,30 @@ function render(){
   $('playerDescription').textContent=game.player.description||'Karakter utama';
   $('playerStats').innerHTML=statMarkup(game.player.stats);
   $('story').textContent=game.story||'';
+
   $('chapterPill').textContent=game.chapter||'Prolog';
   $('locationPill').textContent=game.location||'Lokasi belum diketahui';
   $('turnPill').textContent='Giliran '+game.turn;
 
   const roster=$('characterRoster');
 
+  $('selfFocusBtn').classList.toggle(
+    'active',
+    game.focusMode==='self'
+  );
+
   if(!game.characters.length){
     roster.innerHTML='<div class="note">Belum ada karakter yang ditemui.</div>';
   }else{
     roster.innerHTML=game.characters.map((c,i)=>`
-      <button class="character ${i===game.selectedCharacter?'active':''}" data-character="${i}">
+      <button
+        class="character ${
+          game.focusMode==='character'&&i===game.selectedCharacter
+            ?'active'
+            :''
+        }"
+        data-character="${i}"
+      >
         <span class="avatar">${esc((c.name||'?').charAt(0).toUpperCase())}</span>
         <span class="character-info">
           <strong>${esc(c.name)}</strong>
@@ -539,7 +652,10 @@ function render(){
 
 function renderCharacterDetail(){
   const box=$('characterDetail');
-  const c=game?.characters?.[game.selectedCharacter];
+
+  const c=game?.focusMode==='character'
+    ?game?.characters?.[game.selectedCharacter]
+    :null;
 
   if(!c){
     box.classList.add('hidden');
@@ -554,17 +670,20 @@ function renderCharacterDetail(){
       <strong>${esc(c.name)}</strong>
       <span class="pill">${esc(c.status)}</span>
     </div>
+
     <p class="note">${esc(c.description)}</p>
-    ${c.personality?`<p class="note"><b>Kepribadian:</b> ${esc(c.personality)}</p>`:''}
+
+    ${c.personality
+      ?`<p class="note"><b>Kepribadian:</b> ${esc(c.personality)}</p>`
+      :''}
+
     <div class="stats">${statMarkup(c.stats)}</div>
+
     ${c.notes?`<p class="note">${esc(c.notes)}</p>`:''}
-    <p class="note">Memilih karakter ini akan menjadikannya fokus interaksi berikutnya.</p>
+
+    <p class="note">Fokus interaksi diarahkan kepada karakter ini.</p>
   `;
 }
-
-/* =========================================
-   SIMPAN DAN MUAT GAME
-========================================= */
 
 function saveGame(show=true){
   if(!game){
@@ -574,40 +693,53 @@ function saveGame(show=true){
 
   try{
     localStorage.setItem(STORAGE_KEY,JSON.stringify(game));
-    if(show)flash('Progres berhasil disimpan.');
+
+    if(show){
+      flash('Progres berhasil disimpan.');
+    }
   }catch(e){
-    if(show)flash('Gagal menyimpan progres: '+e.message);
+    if(show){
+      flash('Gagal menyimpan progres: '+e.message);
+    }
   }
 }
 
 function loadGame(){
   try{
     const raw=localStorage.getItem(STORAGE_KEY);
+
     if(!raw)return false;
 
     const data=JSON.parse(raw);
-    if(!data?.player||!Array.isArray(data.characters))return false;
+
+    if(!data?.player||!Array.isArray(data.characters)){
+      return false;
+    }
 
     game=data;
     game.player.stats=normalizeStats(game.player.stats);
     game.characters=normalizeCharacters(game.characters);
-    game.selectedCharacter=clamp(
-      game.selectedCharacter||0,
-      0,
-      Math.max(0,game.characters.length-1)
-    );
+
+    // Save lama yang belum mempunyai focusMode otomatis memakai fokus diri sendiri.
+    game.focusMode=game.focusMode==='character'?'character':'self';
+
+    game.selectedCharacter=game.selectedCharacter==null
+      ?null
+      :clamp(
+        game.selectedCharacter,
+        0,
+        Math.max(0,game.characters.length-1)
+      );
+
     game.actions=Array.isArray(game.actions)?game.actions:[];
 
     render();
     return true;
+
   }catch(e){
     return false;
   }
 }
-
-/* =========================================
-   MULAI GAME BARU
-========================================= */
 
 function showStart(){
   $('startModal').classList.remove('hidden');
@@ -642,7 +774,8 @@ async function startNewGame(){
       }
     },
     characters:[],
-    selectedCharacter:0,
+    focusMode:'self',
+    selectedCharacter:null,
     location:'Belum diketahui',
     chapter:'Prolog',
     turn:0,
@@ -658,6 +791,8 @@ async function startNewGame(){
 
   const prompt=[
     'Kamu adalah mesin narasi untuk sebuah DYNAMIC VISUAL NOVEL berbahasa Indonesia.',
+	'Ketika adegan seks maka harus seperti cerita seks cerita dewasa',
+	'Jika terdapat adegan seks, gambarkan secara vivid, detail, tidak dirangkum. Bahasa saat hubungan seks harus cabul dan vulgar sesuai konteks cerita.',
     'Pemain memberikan premis cerita awal. Perlakukan premis itu sebagai fondasi dunia dan cerita, jangan menggantinya dengan genre atau latar yang tidak diminta.',
     'Bangun adegan pembuka yang menarik, konsisten, dan memberi ruang bagi pemain untuk menentukan tindakan. Jangan mengasumsikan pemain melakukan tindakan yang belum dipilih.',
     'Tentukan lokasi, chapter, deskripsi singkat karakter pemain, dan statistik awal pemain: strength, agility, constitution, magicalPower. Semua statistik 0-100 dan masuk akal berdasarkan latar belakang dalam premis. Jangan otomatis memberi nilai tinggi.',
@@ -673,6 +808,7 @@ async function startNewGame(){
     const result=parseJson(output);
 
     validateAndApply(result);
+
     game.history.push({
       turn:game.turn,
       action:'Premis awal: '+premise,
@@ -697,12 +833,10 @@ async function startNewGame(){
   }
 }
 
-/* =========================================
-   PROMPT UNTUK GILIRAN BERIKUTNYA
-========================================= */
-
 function buildTurnPrompt(action){
-  const selected=game.characters[game.selectedCharacter]||null;
+  const selected=game.focusMode==='character'
+    ?game.characters[game.selectedCharacter]||null
+    :null;
 
   const state={
     player:game.player,
@@ -710,6 +844,10 @@ function buildTurnPrompt(action){
     chapter:game.chapter,
     turn:game.turn,
     characters:game.characters,
+    focusMode:game.focusMode,
+    focusTarget:game.focusMode==='self'
+      ?'Pemain / diri sendiri'
+      :selected?.name||null,
     selectedCharacter:selected?.name||null,
     storySummary:game.summary,
     lastScene:game.story,
@@ -717,12 +855,14 @@ function buildTurnPrompt(action){
   };
 
   return [
-    'Kamu adalah narrator dan game master untuk DYNAMIC VISUAL NOVEL berbahasa Indonesia.',
+    'Kamu adalah narrator dan game master untuk DYNAMIC VISUAL NOVEL berbahasa Indonesia.','Ketika adegan seks maka harus seperti cerita seks cerita dewasa',
+	'Jika terdapat adegan seks, gambarkan secara vivid, detail, tidak dirangkum. Bahasa saat hubungan seks harus cabul dan vulgar sesuai konteks cerita.',
     'Lanjutkan cerita dari kondisi yang diberikan. Jaga konsistensi dunia, kronologi, karakter, kepribadian, dan konsekuensi tindakan. Jangan mengendalikan tindakan atau dialog pemain di luar tindakan yang dikirim.',
     'Genre, aturan dunia, dan premis utama mengikuti cerita yang sudah dibangun. Jangan mengubahnya secara sepihak.',
     'STATISTIK PEMAIN: hanya empat stat Strength, Agility, Constitution, Magical Power. Nilai 0-100. Perbarui secara dinamis berdasarkan tindakan dan konsekuensi yang masuk akal. Kenaikan harus diperoleh; kegagalan, cedera, latihan, kelelahan, belajar, dan pengalaman dapat memengaruhi stat. Tidak semua tindakan harus mengubah stat. Jangan menaikkan stat hanya karena pemain meminta atau menyatakan berhasil; nilai proses dan hasilnya secara wajar.',
     'Karakter baru hanya ditambahkan jika benar-benar ditemui atau diperkenalkan di adegan. Karakter lama harus tetap konsisten. Kirim seluruh daftar karakter yang sudah ditemui dalam field characters, termasuk karakter lama, dengan stats terbaru. Jangan menghapus karakter yang sudah ada.',
-    'Jika pemain memilih karakter tertentu, arahkan interaksi kepada karakter itu bila masuk akal. Karakter bukan properti pemain: mereka punya tujuan, ingatan, kehendak, dan respons sendiri.',
+    'MODE FOKUS PEMAIN: Periksa focusMode dan focusTarget dalam keadaan game. Jika focusMode bernilai self, fokus utama giliran ini adalah DIRI PEMAIN: tindakan pribadi, tujuan, eksplorasi, latihan, pengambilan keputusan, kondisi fisik/mental, kemampuan, inventaris bila ada, dan hubungan pemain dengan lingkungan. Jangan menjadikan karakter lain sebagai pusat adegan atau memaksakan dialog/interaksi dengan NPC. NPC boleh muncul secara alami, tetapi bukan target fokus kecuali tindakan pemain memang mengarah kepada mereka. Jika focusMode bernilai character, arahkan interaksi kepada karakter yang disebut focusTarget bila masuk akal. Jangan mengubah mode fokus atas inisiatif AI; pertahankan mode dan target fokus yang diberikan.',
+    'Karakter bukan properti pemain: mereka punya tujuan, ingatan, kehendak, dan respons sendiri.',
     'Tulis 2-5 paragraf narasi yang hidup dengan dialog bila sesuai. Akhiri dengan situasi yang membuka kesempatan tindakan berikutnya. Berikan 3-5 rekomendasi aksi yang relevan, tidak memaksa, dan berbeda satu sama lain.',
     'Ringkasan kontinuitas 3-6 kalimat yang mencakup fakta penting dan kejadian terbaru. Jangan memasukkan dugaan sebagai fakta.',
     'Kembalikan HANYA JSON valid: {"chapter":"...","location":"...","playerDescription":"...","playerStats":{"strength":10,"agility":10,"constitution":10,"magicalPower":0},"characters":[{"name":"...","description":"...","personality":"...","status":"...","notes":"...","stats":{"strength":10,"agility":10,"constitution":10,"magicalPower":0}}],"characterUpdates":[{"name":"...","status":"...","notes":"...","stats":{"strength":10,"agility":10,"constitution":10,"magicalPower":0}}],"selectedCharacter":"Nama karakter atau null","story":"...","summary":"...","actions":["..."]}. Semua angka 0-100. Jangan gunakan markdown code fence.',
@@ -731,10 +871,6 @@ function buildTurnPrompt(action){
     'Jika tindakan berupa percakapan atau interaksi dengan karakter yang dipilih, tanggapi sebagai percakapan alami. Tindakan pemain adalah percobaan, bukan hasil yang otomatis berhasil.'
   ].join('\n\n');
 }
-
-/* =========================================
-   KIRIM TINDAKAN PEMAIN
-========================================= */
 
 async function sendAction(action){
   if(!game||busy)return;
@@ -787,12 +923,10 @@ async function sendAction(action){
   }
 }
 
-/* =========================================
-   EVENT LISTENERS
-========================================= */
-
+// Batalkan permintaan Gemini.
 $('cancelRequestBtn').addEventListener('click',cancelGeminiRequest);
 
+// Pengaturan API key.
 $('settingsBtn').addEventListener('click',()=>{
   $('apiKeyInput').value=apiKey();
   $('settingsModal').classList.remove('hidden');
@@ -815,6 +949,7 @@ $('saveKeyBtn').addEventListener('click',()=>{
   flash('API key siap digunakan.',true);
 });
 
+// Game baru.
 $('newGameBtn').addEventListener('click',showStart);
 
 $('cancelStartBtn').addEventListener('click',()=>{
@@ -823,10 +958,12 @@ $('cancelStartBtn').addEventListener('click',()=>{
 
 $('beginGameBtn').addEventListener('click',startNewGame);
 
+// Simpan progres.
 $('saveBtn').addEventListener('click',()=>{
   saveGame(true);
 });
 
+// Kirim tindakan sendiri.
 $('sendActionBtn').addEventListener('click',()=>{
   sendAction($('actionInput').value);
 });
@@ -838,21 +975,43 @@ $('actionInput').addEventListener('keydown',e=>{
   }
 });
 
+// Pilih rekomendasi aksi.
 $('actionButtons').addEventListener('click',e=>{
   const b=e.target.closest('[data-action]');
-  if(b&&!busy)sendAction(b.dataset.action);
+
+  if(b&&!busy){
+    sendAction(b.dataset.action);
+  }
 });
 
-$('characterRoster').addEventListener('click',e=>{
-  const b=e.target.closest('[data-character]');
-  if(!b||!game||busy)return;
+// Fokus pada diri sendiri: melepaskan fokus karakter.
+$('selfFocusBtn').addEventListener('click',()=>{
+  if(!game||busy)return;
 
-  game.selectedCharacter=Number(b.dataset.character);
+  game.focusMode='self';
+  game.selectedCharacter=null;
+
   render();
   saveGame(false);
 });
 
-if(!loadGame())showStart();
+// Fokus pada karakter yang dipilih.
+$('characterRoster').addEventListener('click',e=>{
+  const b=e.target.closest('[data-character]');
+
+  if(!b||!game||busy)return;
+
+  game.focusMode='character';
+  game.selectedCharacter=Number(b.dataset.character);
+
+  render();
+  saveGame(false);
+});
+
+// Inisialisasi.
+if(!loadGame()){
+  showStart();
+}
 </script>
 </body>
 </html>
