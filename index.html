@@ -7,95 +7,561 @@
 <meta name="theme-color" content="#10131b">
 <meta name="description" content="Dynamic Visual Novel — cerita interaktif berbasis Gemini AI.">
 <title>Dynamic Visual Novel</title>
-<style>
-:root{--bg:#10131b;--panel:#191f2c;--panel2:#222a3a;--line:#343e52;--text:#f2f4f8;--muted:#a9b3c5;--accent:#b98bd4;--accent2:#9566b4;--good:#7fd6ae;--bad:#f08f95}
-*{box-sizing:border-box}
-body{margin:0;background:linear-gradient(135deg,#10131b,#191625);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-button,input,textarea{font:inherit}
-button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 12px;transition:.15s}
-button:hover{border-color:var(--accent);transform:translateY(-1px)}
-button.primary{background:var(--accent2);border-color:var(--accent2);color:#160f1b;font-weight:800}
-button:disabled{opacity:.45;cursor:not-allowed;transform:none}
-input,textarea{background:#101621;border:1px solid var(--line);border-radius:9px;padding:11px;color:var(--text);width:100%}
-textarea{resize:vertical;min-height:105px;line-height:1.5}
-input:focus,textarea:focus{outline:2px solid var(--accent2);outline-offset:1px}
-.app{max-width:1440px;margin:auto;padding:18px}
-.header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
-.title{font-size:clamp(22px,4vw,34px);font-weight:900;letter-spacing:.07em}
-.subtitle,.note,.muted{color:var(--muted);font-size:12px}
-.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
-.layout{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(0,1.65fr);gap:14px;align-items:start}
-.panel{background:rgba(25,31,44,.96);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
-.panel h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:#ddc5ee;margin:0 0 12px}
-.section{margin-top:14px}
-.field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
-.field label,.small-label{font-size:12px;color:var(--muted)}
-.profile{display:flex;align-items:center;gap:12px;background:#121824;border:1px solid #2b3446;border-radius:12px;padding:11px;margin-bottom:14px}
-.avatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#59405b,#263d53);font-size:22px}
-.profile-name{font-weight:800}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.stat{background:#121824;border:1px solid #2b3446;border-radius:10px;padding:10px}
-.stat-top{display:flex;justify-content:space-between;gap:8px;font-size:12px}
-.bar{height:6px;border-radius:9px;background:#30384a;margin-top:7px;overflow:hidden}
-.bar span{display:block;height:100%;background:linear-gradient(90deg,#9566b4,#d8b7ec)}
-.roster{display:flex;flex-direction:column;gap:7px;max-height:300px;overflow:auto}
-.character{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:9px;background:#121824}
-.character.active,.self-focus.active{border-color:var(--accent);background:#34283b;box-shadow:0 0 0 1px var(--accent) inset}
-.self-focus{width:100%;text-align:left;margin-bottom:8px;background:#182333;border-color:#46536b}
-.character .avatar{width:38px;height:38px;flex-basis:38px;font-size:17px}
-.character small{display:block;color:var(--muted);font-size:11px}
-.character-info{min-width:0}
-.character-info strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.story-panel{display:flex;flex-direction:column;gap:12px}
-.meta{display:flex;flex-wrap:wrap;gap:7px}
-.pill{border:1px solid var(--line);background:#121824;color:var(--muted);padding:4px 9px;border-radius:20px;font-size:11px}
-.story{background:#111722;border:1px solid var(--line);border-radius:12px;padding:18px;white-space:pre-wrap;line-height:1.8;min-height:300px;overflow:visible;overflow-wrap:anywhere}
-.story:empty:before{content:"Cerita akan muncul di sini setelah kamu memulai permainan.";color:var(--muted)}
-.story p{margin:0 0 12px}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.action-btn{text-align:left;min-height:62px;line-height:1.4}
-.action-btn small{display:block;color:#d7c0e8;font-size:10px;margin-bottom:3px}
-.chatbox{border-top:1px solid var(--line);padding-top:13px}
-.send-row{display:flex;gap:8px;align-items:center;margin-top:8px}
-.send-row .primary{flex:0 0 auto}
-.error{color:#ffb3b7;font-size:13px;white-space:pre-wrap}
-.success{color:var(--good);font-size:13px}
-.hidden{display:none!important}
-.modal-backdrop{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:10}
-.modal{width:min(620px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 20px 70px #0008}
-.modal h2{margin:0 0 8px;color:#ddc5ee;font-size:16px}
-.modal .row{justify-content:flex-end;margin-top:12px}
-.character-detail{background:#121824;border:1px solid #2b3446;border-radius:11px;padding:12px;margin-top:10px}
-.footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px}
 
-/* Gemini API status panel */
+<style>
+:root{
+  --bg:#10131b;
+  --panel:#191f2c;
+  --panel2:#222a3a;
+  --line:#343e52;
+  --text:#f2f4f8;
+  --muted:#a9b3c5;
+  --accent:#b98bd4;
+  --accent2:#9566b4;
+  --good:#7fd6ae;
+  --bad:#f08f95;
+  --surface:#121824;
+  --surface-border:#2b3446;
+  --lavender:#ddc5ee;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:linear-gradient(135deg,var(--bg),#191625);
+  color:var(--text);
+  font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+}
+
+button,input,textarea,select{font:inherit}
+
+button{
+  cursor:pointer;
+  border:1px solid var(--line);
+  background:var(--panel2);
+  color:var(--text);
+  border-radius:10px;
+  padding:10px 12px;
+  transition:.15s;
+}
+
+button:hover:not(:disabled){
+  border-color:var(--accent);
+  transform:translateY(-1px);
+}
+
+button:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+  transform:none;
+}
+
+button.primary{
+  background:var(--accent2);
+  border-color:var(--accent2);
+  color:#160f1b;
+  font-weight:800;
+}
+
+input,textarea,select{
+  width:100%;
+  background:var(--bg);
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:11px;
+  color:var(--text);
+}
+
+select option{background:var(--bg);color:var(--text)}
+
+textarea{
+  resize:vertical;
+  min-height:105px;
+  line-height:1.5;
+}
+
+input:focus,textarea:focus,select:focus{
+  outline:2px solid var(--accent2);
+  outline-offset:1px;
+}
+
+.app{max-width:1440px;margin:auto;padding:18px}
+
+.header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:16px;
+}
+
+.title{
+  font-size:clamp(22px,4vw,34px);
+  font-weight:900;
+  letter-spacing:.07em;
+}
+
+.subtitle,.note,.muted{
+  color:var(--muted);
+  font-size:12px;
+}
+
+.row{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:9px;
+}
+
+.layout{
+  display:grid;
+  grid-template-columns:minmax(260px,.78fr) minmax(0,1.65fr);
+  align-items:start;
+  gap:14px;
+}
+
+.panel{
+  min-width:0;
+  padding:16px;
+  background:rgba(25,31,44,.96);
+  border:1px solid var(--line);
+  border-radius:16px;
+}
+
+.panel h2,.modal h2{
+  margin:0 0 12px;
+  color:var(--lavender);
+  font-size:14px;
+}
+
+.panel h2{
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+
+.section{margin-top:14px}
+
+.field{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin-bottom:10px;
+}
+
+.field label,.small-label{
+  color:var(--muted);
+  font-size:12px;
+}
+
+.profile,.stat,.character-detail,.gemini-model,
+.gemini-metric,.inventory-item{
+  background:var(--surface);
+  border:1px solid var(--surface-border);
+  border-radius:10px;
+}
+
+.profile{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:11px;
+  margin-bottom:14px;
+  border-radius:12px;
+}
+
+.avatar{
+  display:grid;
+  flex:0 0 48px;
+  place-items:center;
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#59405b,#263d53);
+  font-size:22px;
+}
+
+.profile-name{font-weight:800}
+
+.stats,.gemini-metrics{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+}
+
+.stat,.gemini-metric{padding:10px}
+
+.stat-top{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  font-size:12px;
+}
+
+.bar{
+  height:6px;
+  margin-top:7px;
+  overflow:hidden;
+  background:#30384a;
+  border-radius:9px;
+}
+
+.bar span{
+  display:block;
+  height:100%;
+  background:linear-gradient(90deg,var(--accent2),#d8b7ec);
+}
+
+.roster{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  max-height:300px;
+  overflow:auto;
+}
+
+.character{
+  display:flex;
+  align-items:center;
+  width:100%;
+  gap:10px;
+  padding:9px;
+  text-align:left;
+  background:var(--surface);
+}
+
+.character.active,.self-focus.active{
+  background:#34283b;
+  border-color:var(--accent);
+  box-shadow:0 0 0 1px var(--accent) inset;
+}
+
+.self-focus{
+  width:100%;
+  margin-bottom:8px;
+  text-align:left;
+  background:#182333;
+  border-color:#46536b;
+}
+
+.character .avatar{
+  flex-basis:38px;
+  width:38px;
+  height:38px;
+  font-size:17px;
+}
+
+.character-info{min-width:0}
+
+.character-info strong{
+  display:block;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.character small{
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.story-panel{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+}
+
+.pill,.gemini-status{
+  padding:4px 9px;
+  color:var(--muted);
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:20px;
+  font-size:11px;
+}
+
+.story{
+  min-height:300px;
+  padding:18px;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+  line-height:1.8;
+  background:#111722;
+  border:1px solid var(--line);
+  border-radius:12px;
+}
+
+.story:empty:before{
+  content:"Cerita akan muncul di sini setelah kamu memulai permainan.";
+  color:var(--muted);
+}
+
+.story p{margin:0 0 12px}
+
+.actions{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+
+.action-btn{
+  min-height:62px;
+  text-align:left;
+  line-height:1.4;
+}
+
+.action-btn small{
+  display:block;
+  margin-bottom:3px;
+  color:#d7c0e8;
+  font-size:10px;
+}
+
+.chatbox{
+  padding-top:13px;
+  border-top:1px solid var(--line);
+}
+
+.send-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:8px;
+}
+
+.send-row .primary{flex:0 0 auto}
+
+/* INVENTORI */
+
+.inventory{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.inventory-item{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px;
+}
+
+.inventory-info{min-width:0}
+
+.inventory-name{
+  font-size:13px;
+  font-weight:800;
+  overflow-wrap:anywhere;
+}
+
+.inventory-description{
+  margin-top:3px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+
+.inventory-quantity{
+  flex-shrink:0;
+  padding:3px 8px;
+  color:#e5c9f7;
+  background:#34283b;
+  border:1px solid #594267;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:800;
+}
+
+.inventory-empty{
+  padding:12px;
+  color:var(--muted);
+  background:var(--surface);
+  border:1px dashed var(--surface-border);
+  border-radius:10px;
+  font-size:12px;
+}
+
+.error,.success{
+  font-size:13px;
+  white-space:pre-wrap;
+}
+
+.error{color:#ffb3b7}
+.success{color:var(--good)}
+
+.hidden{display:none!important}
+
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:10;
+  display:grid;
+  place-items:center;
+  padding:16px;
+  overflow:auto;
+  background:#0009;
+}
+
+.modal{
+  width:min(620px,100%);
+  max-height:95vh;
+  padding:18px;
+  overflow:auto;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  box-shadow:0 20px 70px #0008;
+}
+
+.modal h2{font-size:16px}
+
+.modal .row{
+  justify-content:flex-end;
+  margin-top:12px;
+}
+
+.character-detail{
+  padding:12px;
+  margin-top:10px;
+  border-radius:11px;
+}
+
+.footer{
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:14px;
+}
+
 .gemini-panel{margin-top:14px}
-.gemini-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.gemini-status{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:20px;font-size:11px;border:1px solid var(--line);background:#121824;color:var(--muted)}
-.gemini-dot{width:7px;height:7px;border-radius:50%;background:#8792a5}
-.gemini-status.connected{color:var(--good);border-color:#35664f}
+
+.gemini-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+
+.gemini-status{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+
+.gemini-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#8792a5;
+}
+
+.gemini-status.connected{
+  color:var(--good);
+  border-color:#35664f;
+}
+
 .gemini-status.connected .gemini-dot{background:var(--good)}
-.gemini-status.error-state{color:var(--bad);border-color:#75434a}
+
+.gemini-status.error-state{
+  color:var(--bad);
+  border-color:#75434a;
+}
+
 .gemini-status.error-state .gemini-dot{background:var(--bad)}
 .gemini-status.loading .gemini-dot{background:#e6c17a}
-.gemini-model{background:#121824;border:1px solid #2b3446;border-radius:10px;padding:11px;margin-top:10px}
-.gemini-model-name{font-size:13px;font-weight:800;overflow-wrap:anywhere}
-.gemini-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
-.gemini-metric{background:#121824;border:1px solid #2b3446;border-radius:10px;padding:10px;min-width:0}
-.gemini-metric span{display:block;color:var(--muted);font-size:10px}
-.gemini-metric strong{display:block;font-size:17px;margin-top:3px;overflow-wrap:anywhere}
-.gemini-last{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5}
-.gemini-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
-.gemini-links a{font-size:11px;color:#d7b6eb;text-decoration:none}
+
+.gemini-model{
+  padding:11px;
+  margin-top:10px;
+}
+
+.gemini-model-name{
+  overflow-wrap:anywhere;
+  font-size:13px;
+  font-weight:800;
+}
+
+.gemini-metrics{margin-top:9px}
+.gemini-metric{min-width:0}
+
+.gemini-metric span{
+  display:block;
+  color:var(--muted);
+  font-size:10px;
+}
+
+.gemini-metric strong{
+  display:block;
+  margin-top:3px;
+  overflow-wrap:anywhere;
+  font-size:17px;
+}
+
+.gemini-last{
+  margin-top:10px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.5;
+}
+
+.gemini-links{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:11px;
+}
+
+.gemini-links a{
+  color:#d7b6eb;
+  font-size:11px;
+  text-decoration:none;
+}
+
 .gemini-links a:hover{text-decoration:underline}
-.gemini-reset{font-size:10px;padding:5px 8px}
-.gemini-disclaimer{font-size:10px;color:var(--muted);line-height:1.5;margin-top:9px}
-@media(max-width:820px){.layout{grid-template-columns:1fr}.header{align-items:stretch;flex-direction:column}.header>.row button{flex:1}.story{min-height:250px;padding:14px}.app{padding:10px}.panel{padding:13px}.actions{grid-template-columns:1fr 1fr}}
-@media(max-width:430px){.actions{grid-template-columns:1fr}.send-row{align-items:stretch;flex-direction:column}.send-row button{width:100%}.stats{gap:7px}.stat{padding:8px}}
+
+.gemini-reset{padding:5px 8px;font-size:10px}
+
+.gemini-disclaimer,.model-help{
+  color:var(--muted);
+  font-size:10px;
+  line-height:1.5;
+}
+
+.gemini-disclaimer{margin-top:9px}
+.model-help{font-size:11px}
+
+@media(max-width:820px){
+  .layout{grid-template-columns:1fr}
+  .header{align-items:stretch;flex-direction:column}
+  .header>.row button{flex:1}
+  .story{min-height:250px;padding:14px}
+  .app{padding:10px}
+  .panel{padding:13px}
+}
+
+@media(max-width:430px){
+  .actions{grid-template-columns:1fr}
+  .send-row{align-items:stretch;flex-direction:column}
+  .send-row button{width:100%}
+  .stats{gap:7px}
+  .stat{padding:8px}
+}
 </style>
 </head>
+
 <body>
 <div class="app">
+
 <header class="header">
   <div>
     <div class="title">DYNAMIC VISUAL NOVEL</div>
@@ -112,6 +578,7 @@ input:focus,textarea:focus{outline:2px solid var(--accent2);outline-offset:1px}
   <aside>
     <section class="panel">
       <h2>Informasi Karakter</h2>
+
       <div class="profile">
         <div class="avatar">🧙</div>
         <div>
@@ -124,22 +591,30 @@ input:focus,textarea:focus{outline:2px solid var(--accent2);outline-offset:1px}
         <div class="note">Statistik akan ditentukan berdasarkan cerita awal dan tindakanmu.</div>
       </div>
 
+      <!-- INVENTORI PEMAIN -->
+      <div class="section">
+        <h2>Inventori</h2>
+        <div id="playerInventory" class="inventory">
+          <div class="inventory-empty">Belum ada barang.</div>
+        </div>
+      </div>
+
       <div class="section">
         <h2>Karakter yang Ditemui</h2>
+
         <button id="selfFocusBtn" class="self-focus active" type="button">
           🧍 Fokus pada diri sendiri
-          <small style="display:block;color:var(--muted)">
-            Aksi, tujuan, kondisi, dan perkembangan pemain
-          </small>
+          <small style="display:block;color:var(--muted)">Aksi, tujuan, kondisi, dan perkembangan pemain</small>
         </button>
+
         <div id="characterRoster" class="roster">
           <div class="note">Belum ada karakter yang ditemui.</div>
         </div>
+
         <div id="characterDetail" class="character-detail hidden"></div>
       </div>
     </section>
 
-    <!-- PANEL BARU: GEMINI API STATUS -->
     <section class="panel gemini-panel">
       <div class="gemini-heading">
         <h2 style="margin:0">Gemini API Status</h2>
@@ -150,8 +625,9 @@ input:focus,textarea:focus{outline:2px solid var(--accent2);outline-offset:1px}
       </div>
 
       <div class="gemini-model">
-        <span class="small-label">MODEL AKTIF</span>
-        <div id="geminiModelName" class="gemini-model-name">gemini-3.1-flash-lite</div>
+        <span class="small-label">MODEL YANG SEDANG DIGUNAKAN</span>
+        <div id="geminiModelName" class="gemini-model-name">Gemini 3.5 Flash-Lite</div>
+        <div id="geminiFallbackInfo" class="model-help">Model utama belum diuji.</div>
       </div>
 
       <div class="gemini-metrics">
@@ -173,9 +649,7 @@ input:focus,textarea:focus{outline:2px solid var(--accent2);outline-offset:1px}
         </div>
       </div>
 
-      <div id="geminiLastActivity" class="gemini-last">
-        Belum ada aktivitas API.
-      </div>
+      <div id="geminiLastActivity" class="gemini-last">Belum ada aktivitas API.</div>
 
       <div class="gemini-links">
         <a href="https://aistudio.google.com/usage" target="_blank" rel="noopener">Lihat kuota resmi ↗</a>
@@ -183,9 +657,8 @@ input:focus,textarea:focus{outline:2px solid var(--accent2);outline-offset:1px}
       </div>
 
       <div class="gemini-disclaimer">
-        Statistik di atas hanya mencatat penggunaan dari webapp ini pada browser ini.
-        Bukan sisa kuota resmi akun Google. Data token bergantung pada metadata yang
-        dikirim oleh Gemini API.
+        Statistik hanya mencatat penggunaan webapp ini pada browser ini, bukan sisa kuota resmi Google.
+        Perpindahan model tidak menjamin berhasil jika batas kuota berlaku untuk seluruh project atau API Key.
       </div>
 
       <div class="row" style="justify-content:flex-end;margin-top:10px">
@@ -239,14 +712,10 @@ input:focus,textarea:focus{outline:2px solid var(--accent2);outline-offset:1px}
 </div>
 </div>
 
-
 <div id="startModal" class="modal-backdrop">
   <div class="modal">
     <h2>Mulai Visual Novel Baru</h2>
-    <p class="note">
-      Atur koneksi Gemini, tentukan nama pemain, lalu tuliskan premis
-      untuk membangun dunia ceritamu.
-    </p>
+    <p class="note">Atur koneksi Gemini, pilih model utama, tentukan nama pemain, lalu tuliskan premis ceritamu.</p>
 
     <div class="field">
       <label for="startPlayerName">Nama karakter pemain</label>
@@ -255,77 +724,75 @@ input:focus,textarea:focus{outline:2px solid var(--accent2);outline-offset:1px}
 
     <div class="field">
       <label for="startApiKey">Gemini API Key</label>
-      <input
-        id="startApiKey"
-        type="password"
-        autocomplete="off"
-        placeholder="Masukkan Gemini API Key"
-      >
-      <span class="note">
-        Key disimpan sementara di sesi tab browser.
-        Jangan bagikan API Key kepada orang lain.
-      </span>
-      <a
-        href="https://aistudio.google.com/app/apikey"
-        target="_blank"
-        rel="noopener"
-        style="color:#d7b6eb;font-size:12px"
-      >Dapatkan API Key Gemini ↗</a>
+      <input id="startApiKey" type="password" autocomplete="off" placeholder="Masukkan Gemini API Key">
+      <span class="note">Key disimpan sementara di sesi tab browser. Jangan bagikan API Key kepada orang lain.</span>
+      <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="color:#d7b6eb;font-size:12px">Dapatkan API Key Gemini ↗</a>
+    </div>
+
+    <div class="field">
+      <label for="startModelSelect">Model Gemini utama</label>
+      <select id="startModelSelect"></select>
+      <span class="model-help">Jika model utama terkena batas kuota, aplikasi akan mencoba model cadangan berdasarkan urutan prioritas.</span>
     </div>
 
     <div class="field">
       <label for="initialStory">Cerita awal / premis dunia</label>
-      <textarea
-        id="initialStory"
-        maxlength="5000"
-        placeholder="Contoh: Aku terbangun di sebuah kerajaan yang sedang dilanda perang. Aku tidak ingat bagaimana bisa sampai di sana, tetapi sebuah suara misterius memanggil namaku..."
-        style="min-height:170px"
-      ></textarea>
+      <textarea id="initialStory" maxlength="5000" placeholder="Contoh: Aku terbangun di sebuah kerajaan yang sedang dilanda perang. Aku tidak ingat bagaimana bisa sampai di sana, tetapi sebuah suara misterius memanggil namaku..." style="min-height:170px"></textarea>
     </div>
 
     <div id="startError" class="error"></div>
-
     <div class="row">
       <button id="cancelStartBtn">Batal</button>
-      <button id="beginGameBtn" class="primary">
-        Hubungkan API & Mulai
-      </button>
+      <button id="beginGameBtn" class="primary">Hubungkan API & Mulai</button>
     </div>
   </div>
 </div>
-
 
 <div id="settingsModal" class="modal-backdrop hidden">
   <div class="modal">
     <h2>Pengaturan Gemini API</h2>
     <p class="note">API key disimpan sementara di sesi tab browser, bukan di localStorage. Karena aplikasi berjalan di browser, key tetap dapat dilihat melalui Developer Tools.</p>
+
     <div class="field">
       <label for="apiKeyInput">Gemini API Key</label>
       <input id="apiKeyInput" type="password" autocomplete="off" placeholder="Tempel API key Gemini di sini">
     </div>
+
     <div class="row">
       <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="color:#d7b6eb">Buat API key</a>
       <button id="closeSettingsBtn">Tutup</button>
       <button id="saveKeyBtn" class="primary">Simpan key</button>
     </div>
+
     <div id="keyStatus" class="note"></div>
   </div>
 </div>
 
 <script>
+/* ======================================
+   KONFIGURASI
+====================================== */
+
 const STORAGE_KEY='dynamicVisualNovel_v1';
 const API_KEY_STORAGE='dynamicVisualNovelGeminiKey_session';
 const GEMINI_USAGE_STORAGE='dynamicVisualNovelGeminiUsage_v1';
-const GEMINI_MODEL='gemini-3.1-flash-lite';
+const GEMINI_MODEL_STORAGE='dynamicVisualNovelPreferredModel_v1';
+const GEMINI_COOLDOWN_STORAGE='dynamicVisualNovelModelCooldowns_v1';
+const GEMINI_ACTIVE_STORAGE='dynamicVisualNovelActiveModel_v1';
+
 const GEMINI_ENDPOINT='https://generativelanguage.googleapis.com/v1beta/interactions';
 
-let game=null;
-let busy=false;
-let activeGeminiController=null;
-let geminiConnectionState='idle';
+const GEMINI_MODELS=[
+  {id:'gemini-3.5-flash-lite',label:'Gemini 3.5 Flash-Lite'},
+  {id:'gemini-3.1-flash-lite',label:'Gemini 3.1 Flash-Lite'}
+];
+
+const DEFAULT_MODEL=GEMINI_MODELS[0].id;
+const PRIMARY_RECHECK_INTERVAL=5*60*1000;
+const TEMPORARY_COOLDOWN=90*1000;
+const DAILY_QUOTA_COOLDOWN=6*60*60*1000;
 
 const $=id=>document.getElementById(id);
-
 const statKeys=['strength','agility','constitution','magicalPower'];
 
 const statLabels={
@@ -335,26 +802,135 @@ const statLabels={
   magicalPower:'Magical Power'
 };
 
-const clamp=(v,min=0,max=100)=>{
-  const n=Number(v);
-  return Number.isFinite(n)?Math.max(min,Math.min(max,n)):min;
+const clamp=(value,min=0,max=100)=>{
+  const number=Number(value);
+  return Number.isFinite(number)?Math.max(min,Math.min(max,number)):min;
 };
 
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({
+const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({
   '&':'&amp;',
   '<':'&lt;',
   '>':'&gt;',
   '"':'&quot;',
   "'":'&#39;'
-}[c]));
+}[char]));
 
-function apiKey(){
-  return sessionStorage.getItem(API_KEY_STORAGE)||'';
+let game=null;
+let busy=false;
+let activeGeminiController=null;
+let geminiConnectionState='idle';
+let preferredGeminiModel=loadPreferredModel();
+let activeGeminiModel=loadActiveModel();
+let modelCooldowns=loadModelCooldowns();
+let lastPrimaryProbe=0;
+let lastFallbackReason='';
+
+/* ======================================
+   PENYIMPANAN DAN MODEL
+====================================== */
+
+function readStorage(key,fallback){
+  try{
+    const value=localStorage.getItem(key);
+    return value===null?fallback:JSON.parse(value);
+  }catch{
+    return fallback;
+  }
 }
 
-/* ---------------------------------------
-   GEMINI API USAGE MONITOR
---------------------------------------- */
+function writeStorage(key,value){
+  try{
+    localStorage.setItem(key,JSON.stringify(value));
+  }catch(error){
+    console.warn('Gagal menyimpan data:',error);
+  }
+}
+
+function apiKey(){
+  try{
+    return sessionStorage.getItem(API_KEY_STORAGE)||'';
+  }catch{
+    return '';
+  }
+}
+
+function modelLabel(id){
+  return GEMINI_MODELS.find(model=>model.id===id)?.label||id;
+}
+
+/* Model ID disimpan sebagai string biasa, bukan JSON. */
+function loadPreferredModel(){
+  try{
+    const saved=localStorage.getItem(GEMINI_MODEL_STORAGE);
+    return GEMINI_MODELS.some(model=>model.id===saved)?saved:DEFAULT_MODEL;
+  }catch{
+    return DEFAULT_MODEL;
+  }
+}
+
+function loadActiveModel(){
+  try{
+    const saved=localStorage.getItem(GEMINI_ACTIVE_STORAGE);
+    return GEMINI_MODELS.some(model=>model.id===saved)?saved:DEFAULT_MODEL;
+  }catch{
+    return DEFAULT_MODEL;
+  }
+}
+
+function loadModelCooldowns(){
+  const saved=readStorage(GEMINI_COOLDOWN_STORAGE,{});
+  return saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{};
+}
+
+function savePreferredModel(model){
+  preferredGeminiModel=GEMINI_MODELS.some(item=>item.id===model)?model:DEFAULT_MODEL;
+  try{
+    localStorage.setItem(GEMINI_MODEL_STORAGE,preferredGeminiModel);
+  }catch(error){
+    console.warn('Gagal menyimpan model pilihan:',error);
+  }
+}
+
+function saveActiveModel(){
+  try{
+    localStorage.setItem(GEMINI_ACTIVE_STORAGE,activeGeminiModel);
+  }catch(error){
+    console.warn('Gagal menyimpan model aktif:',error);
+  }
+}
+
+function saveModelCooldowns(){
+  writeStorage(GEMINI_COOLDOWN_STORAGE,modelCooldowns);
+}
+
+function populateModelSelect(){
+  $('startModelSelect').innerHTML=GEMINI_MODELS.map((model,index)=>
+    `<option value="${esc(model.id)}">${index+1}. ${esc(model.label)}</option>`
+  ).join('');
+
+  $('startModelSelect').value=preferredGeminiModel;
+}
+
+function isModelCoolingDown(model){
+  return Number(modelCooldowns[model]||0)>Date.now();
+}
+
+function setModelCooldown(model,duration,reason){
+  modelCooldowns[model]=Date.now()+duration;
+  saveModelCooldowns();
+  lastFallbackReason=reason||'Model sementara tidak tersedia.';
+}
+
+function clearModelCooldown(model){
+  if(modelCooldowns[model]){
+    delete modelCooldowns[model];
+    saveModelCooldowns();
+  }
+}
+
+/* ======================================
+   GEMINI USAGE MONITOR
+====================================== */
 
 function emptyGeminiUsage(){
   return {
@@ -363,51 +939,30 @@ function emptyGeminiUsage(){
     inputTokens:0,
     outputTokens:0,
     hasTokenData:false,
-    model:GEMINI_MODEL,
+    model:preferredGeminiModel,
     lastActivity:null
   };
 }
 
-function getGeminiUsage(){
-  try{
-    const raw=localStorage.getItem(GEMINI_USAGE_STORAGE);
-    if(!raw)return emptyGeminiUsage();
-
-    const saved=JSON.parse(raw);
-
-    return {
-      ...emptyGeminiUsage(),
-      ...saved
-    };
-  }catch(e){
-    return emptyGeminiUsage();
-  }
-}
-
-let geminiUsage=getGeminiUsage();
+let geminiUsage={
+  ...emptyGeminiUsage(),
+  ...(readStorage(GEMINI_USAGE_STORAGE,{})||{})
+};
 
 function saveGeminiUsage(){
-  try{
-    localStorage.setItem(
-      GEMINI_USAGE_STORAGE,
-      JSON.stringify(geminiUsage)
-    );
-  }catch(e){
-    console.warn('Statistik Gemini tidak dapat disimpan:',e);
-  }
+  writeStorage(GEMINI_USAGE_STORAGE,geminiUsage);
 }
 
 function formatNumber(value){
-  if(!Number.isFinite(Number(value)))return '—';
-
-  return new Intl.NumberFormat('id-ID').format(Number(value));
+  return Number.isFinite(Number(value))
+    ?new Intl.NumberFormat('id-ID').format(Number(value))
+    :'—';
 }
 
 function formatActivityDate(value){
   if(!value)return 'Belum ada aktivitas';
 
   const date=new Date(value);
-
   if(Number.isNaN(date.getTime()))return 'Waktu tidak diketahui';
 
   return new Intl.DateTimeFormat('id-ID',{
@@ -416,11 +971,8 @@ function formatActivityDate(value){
   }).format(date);
 }
 
-function recordGeminiUsage(data){
+function recordGeminiUsage(data,model){
   const usage=data?.usage||{};
-
-  geminiUsage.requests++;
-
   const input=Number(usage.total_input_tokens);
   const output=Number(usage.total_output_tokens);
   const total=Number(usage.total_tokens);
@@ -429,26 +981,19 @@ function recordGeminiUsage(data){
   const hasOutput=Number.isFinite(output)&&output>=0;
   const hasTotal=Number.isFinite(total)&&total>=0;
 
-  if(hasInput){
-    geminiUsage.inputTokens+=input;
-    geminiUsage.hasTokenData=true;
-  }
+  geminiUsage.requests++;
 
-  if(hasOutput){
-    geminiUsage.outputTokens+=output;
-    geminiUsage.hasTokenData=true;
-  }
+  if(hasInput)geminiUsage.inputTokens+=input;
+  if(hasOutput)geminiUsage.outputTokens+=output;
 
   if(hasTotal){
     geminiUsage.totalTokens+=total;
-    geminiUsage.hasTokenData=true;
   }else if(hasInput||hasOutput){
-    // Jika total_tokens tidak tersedia, jumlahkan input dan output
-    // yang benar-benar dilaporkan API. Ini tetap bukan estimasi kuota.
     geminiUsage.totalTokens+=(hasInput?input:0)+(hasOutput?output:0);
   }
 
-  geminiUsage.model=data?.model||GEMINI_MODEL;
+  geminiUsage.hasTokenData||=hasInput||hasOutput||hasTotal;
+  geminiUsage.model=data?.model||model;
   geminiUsage.lastActivity=new Date().toISOString();
 
   saveGeminiUsage();
@@ -459,24 +1004,22 @@ function renderGeminiStatus(){
   const status=$('geminiStatus');
   const statusText=$('geminiStatusText');
 
-  $('geminiModelName').textContent=geminiUsage.model||GEMINI_MODEL;
+  $('geminiModelName').textContent=modelLabel(activeGeminiModel);
   $('geminiRequestCount').textContent=formatNumber(geminiUsage.requests);
 
-  $('geminiTokenCount').textContent=geminiUsage.hasTokenData
-    ?formatNumber(geminiUsage.totalTokens)
-    :'—';
+  const tokenAvailable=geminiUsage.hasTokenData;
 
-  $('geminiInputTokens').textContent=geminiUsage.hasTokenData
-    ?formatNumber(geminiUsage.inputTokens)
-    :'—';
-
-  $('geminiOutputTokens').textContent=geminiUsage.hasTokenData
-    ?formatNumber(geminiUsage.outputTokens)
-    :'—';
+  $('geminiTokenCount').textContent=tokenAvailable?formatNumber(geminiUsage.totalTokens):'—';
+  $('geminiInputTokens').textContent=tokenAvailable?formatNumber(geminiUsage.inputTokens):'—';
+  $('geminiOutputTokens').textContent=tokenAvailable?formatNumber(geminiUsage.outputTokens):'—';
 
   $('geminiLastActivity').textContent=geminiUsage.lastActivity
     ?'Aktivitas terakhir: '+formatActivityDate(geminiUsage.lastActivity)
     :'Belum ada aktivitas API.';
+
+  $('geminiFallbackInfo').textContent=activeGeminiModel!==preferredGeminiModel
+    ?'Model utama: '+modelLabel(preferredGeminiModel)+'. Saat ini menggunakan model cadangan.'
+    :'Model utama sedang digunakan.';
 
   status.classList.remove('connected','error-state','loading');
 
@@ -489,29 +1032,27 @@ function renderGeminiStatus(){
   }else if(geminiConnectionState==='error'){
     status.classList.add('error-state');
     statusText.textContent='Periksa koneksi';
-  }else if(apiKey()){
-    statusText.textContent='Key tersimpan';
   }else{
-    statusText.textContent='Belum diatur';
+    statusText.textContent=apiKey()?'Key tersimpan':'Belum diatur';
   }
 }
 
 function resetGeminiUsage(){
-  const confirmed=confirm(
-    'Hapus statistik penggunaan Gemini lokal pada browser ini?'
-  );
-
-  if(!confirmed)return;
+  if(!confirm('Hapus statistik penggunaan Gemini lokal pada browser ini?'))return;
 
   geminiUsage=emptyGeminiUsage();
   saveGeminiUsage();
   renderGeminiStatus();
 }
 
+/* ======================================
+   UTILITAS REQUEST
+====================================== */
+
 function setBusy(value,message='AI sedang melanjutkan cerita…'){
   busy=value;
-  $('busyLabel').textContent=value?message:'';
 
+  $('busyLabel').textContent=value?message:'';
   $('sendActionBtn').disabled=value||!game;
   $('actionInput').disabled=value||!game;
   $('beginGameBtn').disabled=value;
@@ -519,7 +1060,7 @@ function setBusy(value,message='AI sedang melanjutkan cerita…'){
 
   document.querySelectorAll(
     '#actionButtons button,#characterRoster button,#selfFocusBtn'
-  ).forEach(b=>b.disabled=value);
+  ).forEach(button=>button.disabled=value);
 
   $('cancelRequestBtn').hidden=!value||!activeGeminiController;
   $('cancelRequestBtn').disabled=false;
@@ -533,7 +1074,6 @@ function cancelGeminiRequest(){
 
   $('cancelRequestBtn').disabled=true;
   $('cancelRequestBtn').textContent='Membatalkan…';
-
   activeGeminiController.abort();
 }
 
@@ -543,24 +1083,24 @@ function flash(message='',success=false){
 }
 
 function parseJson(text){
-  let s=String(text)
+  const source=String(text)
     .replace(/^```(?:json)?\s*/i,'')
     .replace(/\s*```$/,'')
     .trim();
 
   try{
-    return JSON.parse(s);
-  }catch(e){
-    const a=s.indexOf('{');
-    const b=s.lastIndexOf('}');
+    return JSON.parse(source);
+  }catch{
+    const start=source.indexOf('{');
+    const end=source.lastIndexOf('}');
 
-    if(a<0||b<=a){
+    if(start<0||end<=start){
       throw new Error('AI tidak mengembalikan JSON yang valid.');
     }
 
     try{
-      return JSON.parse(s.slice(a,b+1));
-    }catch(_){
+      return JSON.parse(source.slice(start,end+1));
+    }catch{
       throw new Error('Format data dari AI tidak dapat diproses.');
     }
   }
@@ -573,40 +1113,177 @@ function sleepWithAbort(ms,signal){
       return;
     }
 
+    const onAbort=()=>{
+      clearTimeout(timer);
+      reject(new DOMException('Permintaan dibatalkan.','AbortError'));
+    };
+
     const timer=setTimeout(()=>{
       signal.removeEventListener('abort',onAbort);
       resolve();
     },ms);
 
-    function onAbort(){
-      clearTimeout(timer);
-      reject(new DOMException('Permintaan dibatalkan.','AbortError'));
-    }
-
     signal.addEventListener('abort',onAbort,{once:true});
   });
 }
 
-function isRetryableError(status,message=''){
+function getErrorMessage(data,raw){
+  return data?.error?.message||data?.message||raw||'Kesalahan tidak diketahui.';
+}
+
+function isDailyQuotaError(message){
+  return [
+    'per_day','per day','daily quota','quota exceeded',
+    'daily limit','requests per day','perday'
+  ].some(term=>String(message).toLowerCase().includes(term));
+}
+
+function isModelUnavailableError(status,message){
   const text=String(message).toLowerCase();
 
-  if(
-    text.includes('per_day')||
-    text.includes('per day')||
-    text.includes('daily quota')||
-    text.includes('billing')||
-    text.includes('insufficient credit')
-  ){
-    return false;
-  }
+  return status===404||(status===400&&[
+    'model not found','not supported','unsupported model',
+    'model is not available','unknown model'
+  ].some(term=>text.includes(term)));
+}
 
+function isAuthError(status){
+  return status===401||status===403;
+}
+
+function isTransientStatus(status){
   return [408,429,500,502,503,504].includes(status);
 }
 
-async function callGemini(input){
-  const key=apiKey();
+function getModelCandidates(){
+  const ordered=[
+    preferredGeminiModel,
+    ...GEMINI_MODELS.map(model=>model.id).filter(id=>id!==preferredGeminiModel)
+  ];
 
-  if(!key){
+  const shouldProbePrimary=
+    activeGeminiModel!==preferredGeminiModel&&
+    Date.now()-lastPrimaryProbe>=PRIMARY_RECHECK_INTERVAL;
+
+  if(shouldProbePrimary){
+    lastPrimaryProbe=Date.now();
+    return ordered;
+  }
+
+  if(activeGeminiModel!==preferredGeminiModel){
+    return [
+      activeGeminiModel,
+      ...ordered.filter(id=>id!==activeGeminiModel)
+    ];
+  }
+
+  return ordered;
+}
+
+/* ======================================
+   REQUEST SATU MODEL
+====================================== */
+
+async function requestOneModel(model,input,signal){
+  let attempt=0;
+  const maxRetries=2;
+
+  while(true){
+    if(signal.aborted){
+      throw new DOMException('Permintaan dibatalkan.','AbortError');
+    }
+
+    attempt++;
+
+    try{
+      $('busyLabel').textContent='Menghubungi '+model+'…';
+
+      const response=await fetch(GEMINI_ENDPOINT,{
+        method:'POST',
+        headers:{
+          'Content-Type':'application/json',
+          'x-goog-api-key':apiKey()
+        },
+        body:JSON.stringify({model,input}),
+        signal
+      });
+
+      const raw=await response.text();
+      let data;
+
+      try{
+        data=JSON.parse(raw);
+      }catch{
+        if(isTransientStatus(response.status)){
+          const error=new Error('Respons tidak dapat dibaca (HTTP '+response.status+').');
+          error.status=response.status;
+          error.kind='transient';
+          throw error;
+        }
+
+        throw new Error('Respons Gemini tidak dapat dibaca (HTTP '+response.status+').');
+      }
+
+      if(!response.ok){
+        const error=new Error(getErrorMessage(data,raw));
+        error.status=response.status;
+        error.data=data;
+
+        if(isAuthError(response.status))error.kind='auth';
+        else if(isModelUnavailableError(response.status,error.message))error.kind='model';
+        else if(response.status===429&&isDailyQuotaError(error.message))error.kind='daily-quota';
+        else if(isTransientStatus(response.status))error.kind='transient';
+
+        throw error;
+      }
+
+      const output=(data.steps||[])
+        .filter(step=>step.type==='model_output'&&Array.isArray(step.content))
+        .flatMap(step=>step.content)
+        .filter(part=>part.type==='text'&&part.text)
+        .map(part=>part.text)
+        .join('\n')
+        .trim();
+
+      if(!output)throw new Error('Gemini tidak mengembalikan teks.');
+
+      clearModelCooldown(model);
+      return {output,data,model};
+
+    }catch(error){
+      if(signal.aborted||error.name==='AbortError'){
+        throw new DOMException('Permintaan dibatalkan.','AbortError');
+      }
+
+      if(['auth','model','daily-quota'].includes(error.kind))throw error;
+
+      const networkError=error instanceof TypeError;
+      const transient=error.kind==='transient'||networkError;
+
+      if(!transient)throw error;
+
+      if(attempt<=maxRetries){
+        const delay=attempt===1?2000:5000;
+
+        $('busyLabel').textContent=
+          model+' mengalami gangguan. Mencoba ulang dalam '+(delay/1000)+' detik…';
+
+        await sleepWithAbort(delay,signal);
+        continue;
+      }
+
+      error.kind=networkError?'network':'transient';
+      throw error;
+    }
+  }
+}
+
+/* ======================================
+   GEMINI AUTO FALLBACK
+====================================== */
+
+async function callGemini(input){
+  if(!apiKey()){
     throw new Error('API key belum diatur. Buka menu API Key terlebih dahulu.');
   }
 
@@ -616,124 +1293,114 @@ async function callGemini(input){
 
   const controller=new AbortController();
   const signal=controller.signal;
-
   activeGeminiController=controller;
 
   $('cancelRequestBtn').hidden=false;
   $('cancelRequestBtn').disabled=false;
   $('cancelRequestBtn').textContent='Batal';
 
-  let attempt=0;
+  const candidates=getModelCandidates();
+  const failures=[];
 
   try{
-    while(true){
+    let result=null;
+
+    for(const model of candidates){
       if(signal.aborted){
         throw new DOMException('Permintaan dibatalkan.','AbortError');
       }
 
-      attempt++;
+      const primaryProbe=
+        model===preferredGeminiModel&&
+        activeGeminiModel!==preferredGeminiModel;
+
+      if(isModelCoolingDown(model)&&!primaryProbe){
+        failures.push(model+': masih dalam masa cooldown.');
+        continue;
+      }
 
       try{
-        $('busyLabel').textContent=attempt===1
-          ?'Menghubungi Gemini…'
-          :'Menghubungi Gemini lagi (percobaan ke-'+attempt+')…';
-
-        const response=await fetch(GEMINI_ENDPOINT,{
-          method:'POST',
-          headers:{
-            'Content-Type':'application/json',
-            'x-goog-api-key':key
-          },
-          body:JSON.stringify({
-            model:GEMINI_MODEL,
-            input
-          }),
-          signal
-        });
-
-        const raw=await response.text();
-        let data;
-
-        try{
-          data=JSON.parse(raw);
-        }catch(e){
-          if(isRetryableError(response.status,'')){
-            throw Object.assign(
-              new Error('Respons tidak dapat dibaca (HTTP '+response.status+').'),
-              {retryable:true}
-            );
-          }
-
-          throw new Error('Respons Gemini tidak dapat dibaca (HTTP '+response.status+').');
-        }
-
-        if(!response.ok){
-          const message=data.error?.message||('HTTP '+response.status);
-
-          if(isRetryableError(response.status,message)){
-            throw Object.assign(
-              new Error(message),
-              {retryable:true,status:response.status}
-            );
-          }
-
-          throw new Error('Gemini API gagal (HTTP '+response.status+'): '+message);
-        }
-
-        // Respons berhasil: catat statistik dan status koneksi.
-        geminiConnectionState='connected';
-        recordGeminiUsage(data);
-
-        const texts=[];
-
-        (data.steps||[]).forEach(step=>{
-          if(step.type==='model_output'&&Array.isArray(step.content)){
-            step.content.forEach(part=>{
-              if(part.type==='text'&&part.text){
-                texts.push(part.text);
-              }
-            });
-          }
-        });
-
-        const output=texts.join('\n').trim();
-
-        if(!output){
-          throw new Error('Gemini tidak mengembalikan teks.');
-        }
-
-        return output;
+        result=await requestOneModel(model,input,signal);
+        break;
 
       }catch(error){
-        if(signal.aborted||error.name==='AbortError'){
-          throw new DOMException('Permintaan dibatalkan oleh pengguna.','AbortError');
+        if(error.name==='AbortError')throw error;
+
+        if(error.kind==='auth'){
+          throw new Error(
+            'API Key tidak memiliki akses atau tidak valid (HTTP '+
+            error.status+'): '+error.message
+          );
         }
 
-        const retryable=error.retryable===true||error instanceof TypeError;
+        if(error.kind==='daily-quota'||error.kind==='model'){
+          setModelCooldown(
+            model,
+            DAILY_QUOTA_COOLDOWN,
+            error.kind==='daily-quota'
+              ?'Kuota harian model '+model+' kemungkinan telah habis.'
+              :'Model '+model+' tidak tersedia atau tidak didukung.'
+          );
 
-        if(!retryable){
-          geminiConnectionState='error';
-          renderGeminiStatus();
-          throw error;
+          failures.push(model+': '+(
+            error.kind==='daily-quota'
+              ?'kuota harian terlampaui.'
+              :'model tidak tersedia.'
+          ));
+          continue;
         }
 
-        const delay=attempt===1?2000:(attempt===2?5000:10000);
-        const seconds=delay/1000;
-        const reason=error.status?'HTTP '+error.status:'gangguan jaringan';
+        if(error.kind==='transient'){
+          setModelCooldown(
+            model,
+            TEMPORARY_COOLDOWN,
+            'Model '+model+' sedang mengalami gangguan atau rate limit.'
+          );
 
-        $('busyLabel').textContent=
-          'Gemini gagal ('+reason+'). Percobaan ke-'+attempt+
-          '. Mencoba lagi dalam '+seconds+' detik…';
+          failures.push(model+': '+error.message);
+          continue;
+        }
 
-        await sleepWithAbort(delay,signal);
+        if(error.kind==='network'){
+          throw new Error('Gangguan jaringan saat menghubungi Gemini: '+error.message);
+        }
+
+        throw error;
       }
     }
+
+    if(!result){
+      throw new Error(
+        'Semua model Gemini yang tersedia gagal atau sedang dibatasi.\n'+
+        'Periksa kuota, akses model, dan API Key kamu.\n'+
+        failures.join('\n')
+      );
+    }
+
+    activeGeminiModel=result.model;
+    saveActiveModel();
+
+    if(activeGeminiModel===preferredGeminiModel){
+      lastPrimaryProbe=Date.now();
+      lastFallbackReason='';
+    }else{
+      lastFallbackReason='Model utama sedang tidak tersedia. Menggunakan cadangan.';
+    }
+
+    geminiConnectionState='connected';
+    recordGeminiUsage(result.data,result.model);
+    renderGeminiStatus();
+
+    return result.output;
+
   }catch(error){
-    if(error.name!=='AbortError'&&geminiConnectionState!=='connected'){
+    if(error.name!=='AbortError'){
       geminiConnectionState='error';
       renderGeminiStatus();
     }
+
     throw error;
+
   }finally{
     if(activeGeminiController===controller){
       activeGeminiController=null;
@@ -745,14 +1412,51 @@ async function callGemini(input){
   }
 }
 
-function normalizeStats(raw,defaults={}){
-  const out={};
+/* ======================================
+   GAME STATE DAN NORMALISASI
+====================================== */
 
-  statKeys.forEach(k=>{
-    out[k]=clamp(raw?.[k]??defaults[k]??10);
+function normalizeStats(raw,defaults={}){
+  return Object.fromEntries(
+    statKeys.map(key=>[key,clamp(raw?.[key]??defaults[key]??10)])
+  );
+}
+
+function normalizeInventory(items){
+  if(!Array.isArray(items))return [];
+
+  const inventory=new Map();
+
+  items.forEach(item=>{
+    if(!item||typeof item!=='object')return;
+
+    const name=String(item.name||'').trim();
+    if(!name)return;
+
+    const key=name.toLocaleLowerCase('id-ID');
+    const quantity=Math.floor(clamp(item.quantity,0,9999));
+
+    if(quantity<=0)return;
+
+    const description=String(item.description||'Tidak ada deskripsi.');
+
+    if(inventory.has(key)){
+      const existing=inventory.get(key);
+      existing.quantity=Math.min(9999,existing.quantity+quantity);
+
+      if(description!=='Tidak ada deskripsi.'){
+        existing.description=description;
+      }
+    }else{
+      inventory.set(key,{
+        name:name.slice(0,100),
+        quantity,
+        description:description.slice(0,500)
+      });
+    }
   });
 
-  return out;
+  return [...inventory.values()].slice(0,50);
 }
 
 function normalizeCharacters(list){
@@ -760,115 +1464,136 @@ function normalizeCharacters(list){
 
   const seen=new Set();
 
-  return list.filter(c=>c&&String(c.name||'').trim()).map(c=>{
-    const name=String(c.name).trim();
-    const key=name.toLocaleLowerCase('id-ID');
+  return list.filter(character=>character&&String(character.name||'').trim())
+    .map(character=>{
+      const name=String(character.name).trim();
+      const key=name.toLocaleLowerCase('id-ID');
 
-    if(seen.has(key))return null;
-    seen.add(key);
+      if(seen.has(key))return null;
+      seen.add(key);
 
-    return {
-      id:String(c.id||key),
-      name,
-      description:String(c.description||'Belum banyak diketahui.'),
-      personality:String(c.personality||''),
-      status:String(c.status||'Baru ditemui'),
-      notes:String(c.notes||''),
-      stats:normalizeStats(c.stats,{
-        strength:10,
-        agility:10,
-        constitution:10,
-        magicalPower:0
-      })
-    };
-  }).filter(Boolean);
+      return {
+        id:String(character.id||key),
+        name,
+        description:String(character.description||'Belum banyak diketahui.'),
+        personality:String(character.personality||''),
+        status:String(character.status||'Baru ditemui'),
+        notes:String(character.notes||''),
+        stats:normalizeStats(character.stats,{
+          strength:10,
+          agility:10,
+          constitution:10,
+          magicalPower:0
+        })
+      };
+    })
+    .filter(Boolean);
 }
+
+/* ======================================
+   VALIDASI DAN UPDATE GAME
+====================================== */
 
 function validateAndApply(result){
   if(typeof result.story!=='string'||!result.story.trim()){
     throw new Error('AI tidak mengembalikan cerita yang valid.');
   }
 
-  const playerStats=normalizeStats(result.playerStats,game.player.stats);
-  game.player.stats=playerStats;
+  game.player.stats=normalizeStats(result.playerStats,game.player.stats);
 
-  if(result.playerDescription){
-    game.player.description=String(result.playerDescription);
+  if(result.playerDescription)game.player.description=String(result.playerDescription);
+  if(result.location)game.location=String(result.location);
+  if(result.chapter)game.chapter=String(result.chapter);
+
+  /* Update inventori hanya jika AI mengirim daftar yang valid. */
+  if(Array.isArray(result.inventory)){
+    game.player.inventory=normalizeInventory(result.inventory);
   }
 
-  if(result.location){
-    game.location=String(result.location);
-  }
-
-  if(result.chapter){
-    game.chapter=String(result.chapter);
-  }
-
-  const incoming=normalizeCharacters(result.characters||[]);
-
-  incoming.forEach(next=>{
-    const existing=game.characters.find(c=>
-      c.name.toLocaleLowerCase('id-ID')===
-      next.name.toLocaleLowerCase('id-ID')
+  normalizeCharacters(result.characters||[]).forEach(next=>{
+    const existing=game.characters.find(character=>
+      character.name.toLocaleLowerCase('id-ID')===next.name.toLocaleLowerCase('id-ID')
     );
 
     if(existing){
-      existing.description=next.description||existing.description;
-      existing.personality=next.personality||existing.personality;
-      existing.status=next.status||existing.status;
-      existing.notes=next.notes||existing.notes;
-      existing.stats=next.stats;
+      Object.assign(existing,{
+        description:next.description||existing.description,
+        personality:next.personality||existing.personality,
+        status:next.status||existing.status,
+        notes:next.notes||existing.notes,
+        stats:next.stats
+      });
     }else{
       game.characters.push(next);
     }
   });
 
-  if(result.characterUpdates&&Array.isArray(result.characterUpdates)){
+  if(Array.isArray(result.characterUpdates)){
     result.characterUpdates.forEach(update=>{
-      const c=game.characters.find(x=>
-        x.name.toLowerCase()===String(update.name||'').toLowerCase()
+      const character=game.characters.find(item=>
+        item.name.toLowerCase()===String(update.name||'').toLowerCase()
       );
 
-      if(c){
-        if(update.status)c.status=String(update.status);
-        if(update.notes)c.notes=String(update.notes);
-        if(update.stats)c.stats=normalizeStats(update.stats,c.stats);
-      }
+      if(!character)return;
+
+      if(update.status)character.status=String(update.status);
+      if(update.notes)character.notes=String(update.notes);
+      if(update.stats)character.stats=normalizeStats(update.stats,character.stats);
     });
   }
 
   game.story=result.story.trim();
   game.summary=String(result.summary||game.story).slice(0,5000);
   game.actions=Array.isArray(result.actions)
-    ?result.actions.map(x=>String(x).trim()).filter(Boolean).slice(0,5)
+    ?result.actions.map(action=>String(action).trim()).filter(Boolean).slice(0,5)
     :[];
 
   game.turn++;
 
   if(game.focusMode!=='self'&&result.selectedCharacter){
-    const idx=game.characters.findIndex(c=>
-      c.name.toLowerCase()===String(result.selectedCharacter).toLowerCase()
+    const index=game.characters.findIndex(character=>
+      character.name.toLowerCase()===String(result.selectedCharacter).toLowerCase()
     );
 
-    if(idx>=0){
-      game.selectedCharacter=idx;
+    if(index>=0){
+      game.selectedCharacter=index;
       game.focusMode='character';
     }
   }
 }
 
+/* ======================================
+   RENDER
+====================================== */
+
 function statMarkup(stats){
-  return statKeys.map(k=>`
+  return statKeys.map(key=>`
     <div class="stat">
       <div class="stat-top">
-        <span>${statLabels[k]}</span>
-        <strong>${Math.round(stats?.[k]??0)}/100</strong>
+        <span>${statLabels[key]}</span>
+        <strong>${Math.round(stats?.[key]??0)}/100</strong>
       </div>
       <div class="bar">
-        <span style="width:${clamp(stats?.[k]??0)}%"></span>
+        <span style="width:${clamp(stats?.[key]??0)}%"></span>
       </div>
     </div>
   `).join('');
+}
+
+function renderInventory(){
+  const inventory=normalizeInventory(game.player.inventory);
+
+  $('playerInventory').innerHTML=inventory.length
+    ?inventory.map(item=>`
+      <div class="inventory-item">
+        <div class="inventory-info">
+          <div class="inventory-name">${esc(item.name)}</div>
+          <div class="inventory-description">${esc(item.description)}</div>
+        </div>
+        <span class="inventory-quantity">×${item.quantity}</span>
+      </div>
+    `).join('')
+    :'<div class="inventory-empty">🎒 Inventori kosong. Barang yang kamu peroleh akan muncul di sini.</div>';
 }
 
 function render(){
@@ -879,45 +1604,35 @@ function render(){
   $('playerStats').innerHTML=statMarkup(game.player.stats);
   $('story').textContent=game.story||'';
 
+  renderInventory();
+
   $('chapterPill').textContent=game.chapter||'Prolog';
   $('locationPill').textContent=game.location||'Lokasi belum diketahui';
   $('turnPill').textContent='Giliran '+game.turn;
 
-  const roster=$('characterRoster');
+  $('selfFocusBtn').classList.toggle('active',game.focusMode==='self');
 
-  $('selfFocusBtn').classList.toggle(
-    'active',
-    game.focusMode==='self'
-  );
-
-  if(!game.characters.length){
-    roster.innerHTML='<div class="note">Belum ada karakter yang ditemui.</div>';
-  }else{
-    roster.innerHTML=game.characters.map((c,i)=>`
-      <button
-        class="character ${
-          game.focusMode==='character'&&i===game.selectedCharacter
-            ?'active'
-            :''
-        }"
-        data-character="${i}"
-      >
-        <span class="avatar">${esc((c.name||'?').charAt(0).toUpperCase())}</span>
+  $('characterRoster').innerHTML=game.characters.length
+    ?game.characters.map((character,index)=>`
+      <button class="character ${
+        game.focusMode==='character'&&index===game.selectedCharacter?'active':''
+      }" data-character="${index}">
+        <span class="avatar">${esc(character.name.charAt(0).toUpperCase())}</span>
         <span class="character-info">
-          <strong>${esc(c.name)}</strong>
-          <small>${esc(c.status)}</small>
+          <strong>${esc(character.name)}</strong>
+          <small>${esc(character.status)}</small>
         </span>
       </button>
-    `).join('');
-  }
+    `).join('')
+    :'<div class="note">Belum ada karakter yang ditemui.</div>';
 
   renderCharacterDetail();
 
   $('actionButtons').innerHTML=game.actions.length
-    ?game.actions.map((a,i)=>`
-      <button class="action-btn" data-action="${esc(a)}">
-        <small>REKOMENDASI ${i+1}</small>
-        ${esc(a)}
+    ?game.actions.map((action,index)=>`
+      <button class="action-btn" data-action="${esc(action)}">
+        <small>REKOMENDASI ${index+1}</small>
+        ${esc(action)}
       </button>
     `).join('')
     :'<span class="note">Belum ada rekomendasi aksi. Kamu tetap bisa menulis tindakan sendiri.</span>';
@@ -926,18 +1641,17 @@ function render(){
     ?'Pilih tindakan yang sesuai atau tulis tindakanmu sendiri.'
     :'Tidak ada rekomendasi untuk adegan ini.';
 
-  $('actionInput').disabled=false;
-  $('sendActionBtn').disabled=false;
+  $('actionInput').disabled=busy;
+  $('sendActionBtn').disabled=busy;
 }
 
 function renderCharacterDetail(){
   const box=$('characterDetail');
-
-  const c=game?.focusMode==='character'
+  const character=game?.focusMode==='character'
     ?game?.characters?.[game.selectedCharacter]
     :null;
 
-  if(!c){
+  if(!character){
     box.classList.add('hidden');
     box.innerHTML='';
     return;
@@ -947,23 +1661,20 @@ function renderCharacterDetail(){
 
   box.innerHTML=`
     <div class="row" style="justify-content:space-between">
-      <strong>${esc(c.name)}</strong>
-      <span class="pill">${esc(c.status)}</span>
+      <strong>${esc(character.name)}</strong>
+      <span class="pill">${esc(character.status)}</span>
     </div>
-
-    <p class="note">${esc(c.description)}</p>
-
-    ${c.personality
-      ?`<p class="note"><b>Kepribadian:</b> ${esc(c.personality)}</p>`
-      :''}
-
-    <div class="stats">${statMarkup(c.stats)}</div>
-
-    ${c.notes?`<p class="note">${esc(c.notes)}</p>`:''}
-
+    <p class="note">${esc(character.description)}</p>
+    ${character.personality?`<p class="note"><b>Kepribadian:</b> ${esc(character.personality)}</p>`:''}
+    <div class="stats">${statMarkup(character.stats)}</div>
+    ${character.notes?`<p class="note">${esc(character.notes)}</p>`:''}
     <p class="note">Fokus interaksi diarahkan kepada karakter ini.</p>
   `;
 }
+
+/* ======================================
+   SAVE DAN LOAD
+====================================== */
 
 function saveGame(show=true){
   if(!game){
@@ -973,161 +1684,98 @@ function saveGame(show=true){
 
   try{
     localStorage.setItem(STORAGE_KEY,JSON.stringify(game));
-
-    if(show){
-      flash('Progres berhasil disimpan.');
-    }
-  }catch(e){
-    if(show){
-      flash('Gagal menyimpan progres: '+e.message);
-    }
+    if(show)flash('Progres berhasil disimpan.',true);
+  }catch(error){
+    if(show)flash('Gagal menyimpan progres: '+error.message);
   }
 }
 
 function loadGame(){
   try{
-    const raw=localStorage.getItem(STORAGE_KEY);
+    const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
 
-    if(!raw)return false;
-
-    const data=JSON.parse(raw);
-
-    if(!data?.player||!Array.isArray(data.characters)){
-      return false;
-    }
+    if(!data?.player||!Array.isArray(data.characters))return false;
 
     game=data;
-    game.player.stats=normalizeStats(game.player.stats);
-    game.characters=normalizeCharacters(game.characters);
 
+    game.player.stats=normalizeStats(game.player.stats);
+    game.player.inventory=normalizeInventory(game.player.inventory);
+    game.characters=normalizeCharacters(game.characters);
     game.focusMode=game.focusMode==='character'?'character':'self';
 
     game.selectedCharacter=game.selectedCharacter==null
       ?null
-      :clamp(
-        game.selectedCharacter,
-        0,
-        Math.max(0,game.characters.length-1)
-      );
+      :clamp(game.selectedCharacter,0,Math.max(0,game.characters.length-1));
 
     game.actions=Array.isArray(game.actions)?game.actions:[];
+    game.history=Array.isArray(game.history)?game.history:[];
 
     render();
     return true;
 
-  }catch(e){
+  }catch{
     return false;
   }
 }
 
+/* ======================================
+   PROMPT ENGINE
+====================================== */
 
-function showStart(){
-  $('startApiKey').value=apiKey();
-  $('startError').textContent='';
-  $('startModal').classList.remove('hidden');
-  $('initialStory').focus();
-}
+const NARRATIVE_STYLE_RULES=[
+  'Gunakan bahasa Indonesia dan berperan sebagai narrator serta game master Dynamic Visual Novel.',
+  'Ketika adegan seks maka harus seperti cerita seks cerita dewasa',
+  'Jika terdapat adegan seks, gambarkan secara vivid, detail, tidak dirangkum. Bahasa saat hubungan seks harus cabul dan vulgar sesuai konteks cerita.',
+  'Genre, aturan dunia, premis, dan gaya cerita harus konsisten dengan cerita yang telah dibangun.',
+  'Pertahankan karakterisasi, kronologi, ingatan, hubungan, serta konsekuensi setiap kejadian.',
+  'Pemain memiliki kendali penuh atas tindakan dan dialognya. Jangan mengasumsikan tindakan yang belum dipilih.',
+  'Karakter lain memiliki tujuan, ingatan, kehendak, dan responsnya sendiri.',
+  'Pastikan seluruh karakter yang terlibat dalam konten dewasa adalah orang dewasa.',
+  'Narasi harus hidup, kontekstual, dan tidak merangkum kejadian penting secara berlebihan.'
+].join('\n');
 
+const OUTPUT_RULES=[
+  'Kembalikan HANYA JSON valid tanpa markdown code fence.',
+  'Gunakan tanda kutip ganda untuk seluruh properti dan string JSON.',
+  'Jangan menambahkan komentar, penjelasan, atau teks di luar objek JSON.',
+  'Pastikan seluruh string JSON menggunakan escape yang benar.'
+].join('\n');
 
+const INVENTORY_RULES=[
+  'SISTEM INVENTORI PEMAIN:',
+  'Inventori adalah daftar lengkap barang yang sedang dimiliki pemain.',
+  'Setiap barang harus memiliki name, quantity, dan description.',
+  'Contoh format: {"name":"Pedang Besi","quantity":1,"description":"Pedang sederhana yang sedikit berkarat."}.',
+  'Kirim seluruh inventori terbaru pada setiap respons, bukan hanya barang yang berubah.',
+  'Jika pemain memperoleh barang, tambahkan ke inventori.',
+  'Jika pemain menggunakan, mengonsumsi, menjual, memberikan, kehilangan, atau menghancurkan barang, kurangi atau hapus jumlahnya sesuai kejadian.',
+  'Jika jumlah barang mencapai nol, hapus barang tersebut dari daftar.',
+  'Jangan menambahkan barang yang belum diperoleh atau menganggap pemain memiliki barang tanpa dasar cerita.',
+  'Barang yang sama sebaiknya digabung dalam satu entri dengan quantity yang sesuai.',
+  'Pertahankan barang lama jika tidak ada kejadian yang mengubahnya.',
+  'Inventori harus konsisten dengan narasi. Jangan menarasikan pemain menggunakan barang yang tidak dimiliki.',
+  'Jika tidak ada perubahan, kembalikan inventori yang sama.',
+  'Maksimal 50 jenis barang. Quantity berupa bilangan bulat positif.'
+].join('\n');
 
-async function startNewGame(){
-  const premise=$('initialStory').value.trim();
-  const name=$('startPlayerName').value.trim()||'Pemain';
-  const enteredKey=$('startApiKey').value.trim();
-
-  $('startError').textContent='';
-
-  if(!enteredKey){
-    sessionStorage.removeItem(API_KEY_STORAGE);
-    flash('Masukkan Gemini API Key terlebih dahulu.');
-    $('startError').textContent='Gemini API Key wajib diisi untuk memulai permainan.';
-    $('startApiKey').focus();
-    return;
-  }
-
-  if(!premise){
-    flash('Tuliskan cerita awal terlebih dahulu.');
-    $('startError').textContent='Cerita awal belum diisi.';
-    $('initialStory').focus();
-    return;
-  }
-
-  // Simpan API Key untuk sesi tab ini.
-  sessionStorage.setItem(API_KEY_STORAGE,enteredKey);
-  geminiConnectionState='idle';
-  renderGeminiStatus();
-
-  // Lanjutkan kode lama mulai dari game={
-
-  game={
-    player:{
-      name,
-      description:'',
-      stats:{
-        strength:10,
-        agility:10,
-        constitution:10,
-        magicalPower:0
-      }
-    },
-    characters:[],
-    focusMode:'self',
-    selectedCharacter:null,
-    location:'Belum diketahui',
-    chapter:'Prolog',
-    turn:0,
-    story:'',
-    summary:'',
-    actions:[],
-    history:[]
-  };
-
-  $('startModal').classList.add('hidden');
-  flash('');
-  setBusy(true,'AI sedang membangun dunia dan adegan pembuka…');
-
-  const prompt=[
-    'Kamu adalah mesin narasi untuk sebuah DYNAMIC VISUAL NOVEL berbahasa Indonesia.',
-	'Ketika adegan seks maka harus seperti cerita seks cerita dewasa',
-	'Jika terdapat adegan seks, gambarkan secara vivid, detail, tidak dirangkum. Bahasa saat hubungan seks harus cabul dan vulgar sesuai konteks cerita.',
-    'Pemain memberikan premis cerita awal. Perlakukan premis itu sebagai fondasi dunia dan cerita, jangan menggantinya dengan genre atau latar yang tidak diminta.',
-    'Bangun adegan pembuka yang menarik, konsisten, dan memberi ruang bagi pemain untuk menentukan tindakan. Jangan mengasumsikan pemain melakukan tindakan yang belum dipilih.',
-    'Tentukan lokasi, chapter, deskripsi singkat karakter pemain, dan statistik awal pemain: strength, agility, constitution, magicalPower. Semua statistik 0-100 dan masuk akal berdasarkan latar belakang dalam premis. Jangan otomatis memberi nilai tinggi.',
-    'Perkenalkan hanya karakter yang benar-benar muncul atau ditemui dalam adegan pembuka. Jangan membuat daftar karakter yang belum muncul.',
-    'Buat 2-5 paragraf narasi, lalu 3-5 rekomendasi aksi spesifik. Narasi jangan berisi daftar pilihan.',
-    'Kembalikan HANYA JSON valid dengan format: {"chapter":"Prolog","location":"...","playerDescription":"...","playerStats":{"strength":10,"agility":10,"constitution":10,"magicalPower":0},"story":"...","summary":"...","actions":["..."],"characters":[{"name":"...","description":"...","personality":"...","status":"Baru ditemui","notes":"...","stats":{"strength":10,"agility":10,"constitution":10,"magicalPower":0}}]}',
-    'Nama pemain: '+name,
-    'PREMIS / CERITA AWAL PEMAIN:\n'+premise
+function buildInitialPrompt(name,premise){
+  return [
+    NARRATIVE_STYLE_RULES,
+    INVENTORY_RULES,
+    'TUGAS PEMBUKA:',
+    'Perlakukan premis pemain sebagai fondasi dunia. Jangan menggantinya dengan genre atau latar yang tidak diminta.',
+    'Bangun adegan pembuka menarik dan beri ruang bagi pemain untuk menentukan tindakan.',
+    'Tentukan chapter, lokasi, deskripsi pemain, dan statistik awal: strength, agility, constitution, magicalPower. Semua statistik 0-100 dan harus masuk akal berdasarkan latar belakang.',
+    'Tentukan inventori awal hanya berdasarkan premis dan kejadian pembuka. Jangan memberikan barang secara berlebihan.',
+    'Perkenalkan hanya karakter yang benar-benar muncul atau ditemui dalam adegan.',
+    'Tulis 2-5 paragraf narasi, lalu 3-5 rekomendasi aksi spesifik. Narasi tidak boleh berisi daftar pilihan.',
+    'FORMAT OUTPUT:',
+    '{"chapter":"Prolog","location":"...","playerDescription":"...","playerStats":{"strength":10,"agility":10,"constitution":10,"magicalPower":0},"inventory":[{"name":"...","quantity":1,"description":"..."}],"story":"...","summary":"...","actions":["..."],"characters":[{"name":"...","description":"...","personality":"...","status":"Baru ditemui","notes":"...","stats":{"strength":10,"agility":10,"constitution":10,"magicalPower":0}}]}',
+    'Jika belum memiliki barang, gunakan "inventory":[].',
+    OUTPUT_RULES,
+    'NAMA PEMAIN:\n'+name,
+    'PREMIS / CERITA AWAL:\n'+premise
   ].join('\n\n');
-
-  try{
-    const output=await callGemini(prompt);
-    const result=parseJson(output);
-
-    validateAndApply(result);
-
-    game.history.push({
-      turn:game.turn,
-      action:'Premis awal: '+premise,
-      story:game.story
-    });
-
-    saveGame(false);
-    render();
-    flash('Dunia cerita berhasil dibuat. Selamat bermain!',true);
-
-  }catch(e){
-    game=null;
-    flash(
-      e.name==='AbortError'
-        ?'Pembuatan game dibatalkan.'
-        :(e.message||String(e))
-    );
-    $('startModal').classList.remove('hidden');
-
-  }finally{
-    setBusy(false);
-  }
 }
 
 function buildTurnPrompt(action){
@@ -1152,23 +1800,149 @@ function buildTurnPrompt(action){
   };
 
   return [
-    'Kamu adalah narrator dan game master untuk DYNAMIC VISUAL NOVEL berbahasa Indonesia.',
-	'Ketika adegan seks maka harus seperti cerita seks cerita dewasa',
-	'Jika terdapat adegan seks, gambarkan secara vivid, detail, tidak dirangkum. Bahasa saat hubungan seks harus cabul dan vulgar sesuai konteks cerita.',
-    'Lanjutkan cerita dari kondisi yang diberikan. Jaga konsistensi dunia, kronologi, karakter, kepribadian, dan konsekuensi tindakan. Jangan mengendalikan tindakan atau dialog pemain di luar tindakan yang dikirim.',
-    'Genre, aturan dunia, dan premis utama mengikuti cerita yang sudah dibangun. Jangan mengubahnya secara sepihak.',
-    'STATISTIK PEMAIN: hanya empat stat Strength, Agility, Constitution, Magical Power. Nilai 0-100. Perbarui secara dinamis berdasarkan tindakan dan konsekuensi yang masuk akal. Kenaikan harus diperoleh; kegagalan, cedera, latihan, kelelahan, belajar, dan pengalaman dapat memengaruhi stat. Tidak semua tindakan harus mengubah stat. Jangan menaikkan stat hanya karena pemain meminta atau menyatakan berhasil; nilai proses dan hasilnya secara wajar.',
-    'Karakter baru hanya ditambahkan jika benar-benar ditemui atau diperkenalkan di adegan. Karakter lama harus tetap konsisten. Kirim seluruh daftar karakter yang sudah ditemui dalam field characters, termasuk karakter lama, dengan stats terbaru. Jangan menghapus karakter yang sudah ada.',
-    'MODE FOKUS PEMAIN: Periksa focusMode dan focusTarget dalam keadaan game. Jika focusMode bernilai self, fokus utama giliran ini adalah DIRI PEMAIN: tindakan pribadi, tujuan, eksplorasi, latihan, pengambilan keputusan, kondisi fisik/mental, kemampuan, inventaris bila ada, dan hubungan pemain dengan lingkungan. Jangan menjadikan karakter lain sebagai pusat adegan atau memaksakan dialog/interaksi dengan NPC. NPC boleh muncul secara alami, tetapi bukan target fokus kecuali tindakan pemain memang mengarah kepada mereka. Jika focusMode bernilai character, arahkan interaksi kepada karakter yang disebut focusTarget bila masuk akal. Jangan mengubah mode fokus atas inisiatif AI; pertahankan mode dan target fokus yang diberikan.',
-    'Karakter bukan properti pemain: mereka punya tujuan, ingatan, kehendak, dan respons sendiri.',
-    'Tulis 2-5 paragraf narasi yang hidup dengan dialog bila sesuai. Akhiri dengan situasi yang membuka kesempatan tindakan berikutnya. Berikan 3-5 rekomendasi aksi yang relevan, tidak memaksa, dan berbeda satu sama lain.',
-    'Ringkasan kontinuitas 3-6 kalimat yang mencakup fakta penting dan kejadian terbaru. Jangan memasukkan dugaan sebagai fakta.',
-    'Kembalikan HANYA JSON valid: {"chapter":"...","location":"...","playerDescription":"...","playerStats":{"strength":10,"agility":10,"constitution":10,"magicalPower":0},"characters":[{"name":"...","description":"...","personality":"...","status":"...","notes":"...","stats":{"strength":10,"agility":10,"constitution":10,"magicalPower":0}}],"characterUpdates":[{"name":"...","status":"...","notes":"...","stats":{"strength":10,"agility":10,"constitution":10,"magicalPower":0}}],"selectedCharacter":"Nama karakter atau null","story":"...","summary":"...","actions":["..."]}. Semua angka 0-100. Jangan gunakan markdown code fence.',
+    NARRATIVE_STYLE_RULES,
+    INVENTORY_RULES,
+    'TUGAS GILIRAN:',
+    'Lanjutkan cerita dari keadaan game. Tindakan pemain adalah percobaan, bukan hasil yang otomatis berhasil. Nilai keberhasilan berdasarkan situasi, kemampuan, dan konsekuensi yang masuk akal.',
+    'Jangan mengendalikan tindakan atau dialog pemain di luar tindakan yang dikirim.',
+    'STATISTIK:',
+    'Hanya gunakan Strength, Agility, Constitution, dan Magical Power. Nilai 0-100. Perbarui secara dinamis berdasarkan tindakan dan konsekuensi yang masuk akal. Tidak semua tindakan harus mengubah statistik.',
+    'KARAKTER:',
+    'Karakter baru hanya ditambahkan jika benar-benar ditemui atau diperkenalkan. Karakter lama harus konsisten. Kirim seluruh daftar karakter yang telah ditemui dalam field characters, termasuk karakter lama dengan statistik terbaru. Jangan menghapus karakter lama.',
+    'PEMELIHARAAN FOKUS:',
+    'Jika focusMode bernilai self, fokus utama adalah pemain: tindakan pribadi, tujuan, eksplorasi, latihan, keputusan, kondisi fisik/mental, kemampuan, inventori, dan hubungan dengan lingkungan. NPC boleh muncul alami, tetapi jangan menjadikannya pusat adegan atau memaksakan interaksi dengannya.',
+    'Jika focusMode bernilai character, arahkan interaksi kepada focusTarget jika masuk akal.',
+    'Jangan mengubah mode fokus atas inisiatif sendiri. Pertahankan mode dan target fokus yang diberikan.',
+    'NARASI DAN AKSI:',
+    'Tulis 2-5 paragraf narasi yang hidup dengan dialog bila sesuai. Akhiri dengan situasi yang membuka kesempatan tindakan berikutnya.',
+    'Berikan 3-5 rekomendasi aksi yang relevan, tidak memaksa, dan berbeda satu sama lain.',
+    'Buat ringkasan kontinuitas 3-6 kalimat yang mencakup fakta penting dan kejadian terbaru. Jangan memasukkan dugaan sebagai fakta.',
+    'FORMAT OUTPUT:',
+    '{"chapter":"...","location":"...","playerDescription":"...","playerStats":{"strength":10,"agility":10,"constitution":10,"magicalPower":0},"inventory":[{"name":"...","quantity":1,"description":"..."}],"characters":[{"name":"...","description":"...","personality":"...","status":"...","notes":"...","stats":{"strength":10,"agility":10,"constitution":10,"magicalPower":0}}],"characterUpdates":[{"name":"...","status":"...","notes":"...","stats":{"strength":10,"agility":10,"constitution":10,"magicalPower":0}}],"selectedCharacter":null,"story":"...","summary":"...","actions":["..."]}',
+    'inventory wajib berisi seluruh barang yang dimiliki pemain setelah tindakan diproses. Jika kosong, gunakan [].',
+    'Semua angka statistik harus berada pada rentang 0-100. selectedCharacter berisi nama karakter atau null.',
+    OUTPUT_RULES,
     'KEADAAN GAME:\n'+JSON.stringify(state,null,2),
     'AKSI PEMAIN:\n'+action,
-    'Jika tindakan berupa percakapan atau interaksi dengan karakter yang dipilih, tanggapi sebagai percakapan alami. Tindakan pemain adalah percobaan, bukan hasil yang otomatis berhasil.'
+    'Jika tindakan berupa percakapan atau interaksi dengan karakter yang dipilih, tanggapi sebagai percakapan alami.'
   ].join('\n\n');
 }
+
+/* ======================================
+   MULAI GAME BARU
+====================================== */
+
+function showStart(){
+  $('startApiKey').value=apiKey();
+  $('startModelSelect').value=preferredGeminiModel;
+  $('startError').textContent='';
+  $('startModal').classList.remove('hidden');
+  $('initialStory').focus();
+}
+
+async function startNewGame(){
+  const premise=$('initialStory').value.trim();
+  const name=$('startPlayerName').value.trim()||'Pemain';
+  const enteredKey=$('startApiKey').value.trim();
+  const selectedModel=$('startModelSelect').value;
+
+  $('startError').textContent='';
+
+  if(!enteredKey){
+    try{sessionStorage.removeItem(API_KEY_STORAGE)}catch{}
+    $('startError').textContent='Gemini API Key wajib diisi untuk memulai permainan.';
+    $('startApiKey').focus();
+    return;
+  }
+
+  if(!premise){
+    $('startError').textContent='Cerita awal belum diisi.';
+    $('initialStory').focus();
+    return;
+  }
+
+  if(!GEMINI_MODELS.some(model=>model.id===selectedModel)){
+    $('startError').textContent='Model Gemini yang dipilih tidak valid.';
+    return;
+  }
+
+  try{
+    sessionStorage.setItem(API_KEY_STORAGE,enteredKey);
+  }catch{
+    $('startError').textContent='Browser tidak mengizinkan penyimpanan sesi API Key.';
+    return;
+  }
+
+  savePreferredModel(selectedModel);
+
+  activeGeminiModel=preferredGeminiModel;
+  saveActiveModel();
+
+  geminiConnectionState='idle';
+  renderGeminiStatus();
+
+  game={
+    player:{
+      name,
+      description:'',
+      stats:{
+        strength:10,
+        agility:10,
+        constitution:10,
+        magicalPower:0
+      },
+      inventory:[]
+    },
+    characters:[],
+    focusMode:'self',
+    selectedCharacter:null,
+    location:'Belum diketahui',
+    chapter:'Prolog',
+    turn:0,
+    story:'',
+    summary:'',
+    actions:[],
+    history:[]
+  };
+
+  $('startModal').classList.add('hidden');
+  flash('');
+  setBusy(true,'AI sedang membangun dunia dan adegan pembuka…');
+
+  try{
+    const output=await callGemini(buildInitialPrompt(name,premise));
+    const result=parseJson(output);
+
+    validateAndApply(result);
+
+    game.history.push({
+      turn:game.turn,
+      action:'Premis awal: '+premise,
+      story:game.story
+    });
+
+    saveGame(false);
+    render();
+    flash('Dunia cerita berhasil dibuat. Selamat bermain!',true);
+
+  }catch(error){
+    game=null;
+
+    flash(error.name==='AbortError'
+      ?'Pembuatan game dibatalkan.'
+      :(error.message||String(error))
+    );
+
+    $('startModal').classList.remove('hidden');
+
+  }finally{
+    setBusy(false);
+  }
+}
+
+/* ======================================
+   AKSI PEMAIN
+====================================== */
 
 async function sendAction(action){
   if(!game||busy)return;
@@ -1209,11 +1983,10 @@ async function sendAction(action){
     $('actionInput').value='';
     flash('');
 
-  }catch(e){
-    flash(
-      e.name==='AbortError'
-        ?'Permintaan AI dibatalkan.'
-        :(e.message||String(e))
+  }catch(error){
+    flash(error.name==='AbortError'
+      ?'Permintaan AI dibatalkan.'
+      :(error.message||String(error))
     );
 
   }finally{
@@ -1221,10 +1994,12 @@ async function sendAction(action){
   }
 }
 
-// Batalkan permintaan Gemini.
+/* ======================================
+   EVENT LISTENERS
+====================================== */
+
 $('cancelRequestBtn').addEventListener('click',cancelGeminiRequest);
 
-// Pengaturan API key.
 $('settingsBtn').addEventListener('click',()=>{
   $('apiKeyInput').value=apiKey();
   $('settingsModal').classList.remove('hidden');
@@ -1242,22 +2017,27 @@ $('saveKeyBtn').addEventListener('click',()=>{
     return;
   }
 
-  sessionStorage.setItem(API_KEY_STORAGE,key);
+  try{
+    sessionStorage.setItem(API_KEY_STORAGE,key);
+  }catch{
+    $('keyStatus').textContent='Browser tidak mengizinkan penyimpanan sesi API Key.';
+    return;
+  }
+
   $('keyStatus').textContent='API key tersimpan untuk sesi tab ini.';
-  
   $('startApiKey').value=key;
-	geminiConnectionState='idle';
 
   geminiConnectionState='idle';
   renderGeminiStatus();
-
   flash('API key siap digunakan.',true);
 });
 
-// Reset statistik penggunaan lokal.
-$('resetGeminiStatsBtn').addEventListener('click',resetGeminiUsage);
+$('startModelSelect').addEventListener('change',()=>{
+  savePreferredModel($('startModelSelect').value);
+  renderGeminiStatus();
+});
 
-// Game baru.
+$('resetGeminiStatsBtn').addEventListener('click',resetGeminiUsage);
 $('newGameBtn').addEventListener('click',showStart);
 
 $('cancelStartBtn').addEventListener('click',()=>{
@@ -1265,34 +2045,21 @@ $('cancelStartBtn').addEventListener('click',()=>{
 });
 
 $('beginGameBtn').addEventListener('click',startNewGame);
+$('saveBtn').addEventListener('click',()=>saveGame(true));
+$('sendActionBtn').addEventListener('click',()=>sendAction($('actionInput').value));
 
-// Simpan progres.
-$('saveBtn').addEventListener('click',()=>{
-  saveGame(true);
-});
-
-// Kirim tindakan sendiri.
-$('sendActionBtn').addEventListener('click',()=>{
-  sendAction($('actionInput').value);
-});
-
-$('actionInput').addEventListener('keydown',e=>{
-  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){
-    e.preventDefault();
+$('actionInput').addEventListener('keydown',event=>{
+  if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){
+    event.preventDefault();
     sendAction($('actionInput').value);
   }
 });
 
-// Pilih rekomendasi aksi.
-$('actionButtons').addEventListener('click',e=>{
-  const b=e.target.closest('[data-action]');
-
-  if(b&&!busy){
-    sendAction(b.dataset.action);
-  }
+$('actionButtons').addEventListener('click',event=>{
+  const button=event.target.closest('[data-action]');
+  if(button&&!busy)sendAction(button.dataset.action);
 });
 
-// Fokus pada diri sendiri.
 $('selfFocusBtn').addEventListener('click',()=>{
   if(!game||busy)return;
 
@@ -1303,20 +2070,22 @@ $('selfFocusBtn').addEventListener('click',()=>{
   saveGame(false);
 });
 
-// Fokus pada karakter yang dipilih.
-$('characterRoster').addEventListener('click',e=>{
-  const b=e.target.closest('[data-character]');
-
-  if(!b||!game||busy)return;
+$('characterRoster').addEventListener('click',event=>{
+  const button=event.target.closest('[data-character]');
+  if(!button||!game||busy)return;
 
   game.focusMode='character';
-  game.selectedCharacter=Number(b.dataset.character);
+  game.selectedCharacter=Number(button.dataset.character);
 
   render();
   saveGame(false);
 });
 
-// Inisialisasi.
+/* ======================================
+   INISIALISASI
+====================================== */
+
+populateModelSelect();
 renderGeminiStatus();
 
 if(!loadGame()){
